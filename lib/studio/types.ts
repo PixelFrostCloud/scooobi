@@ -1,0 +1,15 @@
+export type Vis="draft"|"private"|"public"|"scheduled";
+export type Credit={id:string;name:string;role:string};
+export type Split={id:string;name:string;role:string;pct:number;email:string};
+export type LyricLine={id:string;t:number|null;l:string};
+export type Song={id:string;title:string;desc:string;background:string;genre:string;language:string;explicit:boolean;releaseDate:string;visibility:Vis;publishAt:string;
+ coverId:string|null;audioId:string|null;videoId:string|null;audioName:string;videoName:string;duration:number;videoDuration:number;offset:number;aligned:boolean;
+ lyrics:LyricLine[];credits:Credit[];splits:Split[];isrc:string;owner:string;pline:string;license:string;rightsConfirmed:boolean;albumId:string|null;radio:boolean;tags:string[];createdAt:number};
+export type Album={id:string;title:string;desc:string;kind:"Album"|"EP"|"Single";coverId:string|null;releaseDate:string;visibility:Vis;songIds:string[];label:string;upc:string;credits:Credit[];createdAt:number};
+export type Bucket={streams:number;watchSec:number;shares:number;likes:number};
+export type Stats=Record<string,Record<string,Bucket>>;
+export type Comment={id:string;songId:string;user:string;text:string;date:number;hearted:boolean;hidden:boolean;reply:string};
+export type Withdrawal={id:string;date:number;amount:number;msisdn:string};
+export type Member={id:string;email:string;role:"Manager"|"Editor"|"Viewer"};
+export type Profile={active:boolean;artistName:string;bio:string;country:string;payout:string;feePaidAt:number|null;verified:boolean;avatarId:string|null;bannerId:string|null;
+ links:{instagram:string;x:string;youtube:string;website:string};defaults:{visibility:Vis;license:string;explicit:boolean;genre:string;language:string};radioOn:boolean;radioTitle:string;radioDesc:string};

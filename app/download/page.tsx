@@ -1,0 +1,2 @@
+export default function Download(){return <div className="p-6"><h1 className="text-4xl font-extrabold mb-2">Download the app</h1><p className="text-muted mb-6">Demo page. No installers exist for this prototype.</p>
+ <div className="flex gap-3 flex-wrap">{["Windows","macOS","iOS","Android"].map(x=><button key={x} disabled className="border border-white/30 rounded-full px-6 py-2.5 opacity-60">{x} (unavailable)</button>)}</div></div>}

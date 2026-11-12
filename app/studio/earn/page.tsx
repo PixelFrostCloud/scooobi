@@ -1,0 +1,21 @@
+"use client";
+import { useState } from "react";
+import { MIN_PAYOUT_UGX, RATE_UGX, songStats, totalStreams, useStudio } from "@/store/studio";
+import { dateStr, lastDays, num, ugx } from "@/lib/studio/util";
+import { series, sumB } from "@/lib/studio/agg";
+import { btn, btnPrimary, card, Chip, Empty, PageTitle, Stat, Tabs, input } from "@/components/studio/ui";
+import Modal from "@/components/Modal";
+export default function Earn(){
+ const {songs,stats,withdrawals,profile,withdraw}=useStudio();const [tab,setTab]=useState("Overview");const [open,setOpen]=useState(false);const [amt,setAmt]=useState("");const [err,setErr]=useState("");
+ const total=totalStreams(stats)*RATE_UGX;const paid=withdrawals.reduce((a,w)=>a+w.amount,0);const balance=total-paid;const month=sumB(series(stats,songs.map(s=>s.id),lastDays(30))).streams*RATE_UGX;
+ const submit=()=>{const a=Math.floor(Number(amt));if(!profile.payout){setErr("Add a payout number in Settings > Payouts first.");return}if(!a||a<MIN_PAYOUT_UGX){setErr(`Minimum withdrawal is ${ugx(MIN_PAYOUT_UGX)}.`);return}if(a>balance){setErr("That is more than your available balance.");return}withdraw(a);setOpen(false);setAmt("");setErr("")};
+ return <div><PageTitle title="Earn" sub={`Each counted stream earns ${ugx(RATE_UGX)}.`} right={<button onClick={()=>{setOpen(true);setErr("")}} className={btnPrimary}>Withdraw</button>}/>
+  <Tabs tabs={["Overview","Per song","Payouts"]} value={tab} onChange={setTab}/>
+  {tab==="Overview"&&<><div className={card+" grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10 mb-5"}><Stat label="Total earned" value={ugx(total)}/><Stat label="Available balance" value={ugx(balance)}/><Stat label="Last 30 days" value={ugx(month)}/><Stat label="Total streams" value={num(totalStreams(stats))}/></div>
+   <div className={card+" p-5"}><h3 className="font-bold mb-2">How earnings work</h3><ul className="text-sm text-muted space-y-1.5 list-disc pl-5"><li>A stream counts after 30 seconds of listening or watching.</li><li>Audio and video of the same song count once per listen.</li><li>Each stream earns {ugx(RATE_UGX)}, split by the shares you set for each song.</li><li>Minimum withdrawal: {ugx(MIN_PAYOUT_UGX)}. Demo only: no real money moves.</li></ul></div></>}
+  {tab==="Per song"&&<div className={card+" overflow-x-auto"}>{songs.length===0?<Empty title="No songs" text="Earnings per song appear here."/>:<table className="w-full text-sm min-w-[560px]"><thead className="text-xs text-muted"><tr className="text-left border-b border-white/10"><th className="p-3">Song</th><th className="text-right">Streams</th><th className="text-right pr-3">Earned</th></tr></thead>
+   <tbody>{songs.map(s=>{const st=songStats(stats,s.id);return <tr key={s.id} className="border-b border-white/5"><td className="p-3 truncate max-w-[300px]">{s.title}</td><td className="text-right">{num(st.streams)}</td><td className="text-right pr-3">{ugx(st.streams*RATE_UGX)}</td></tr>})}</tbody></table>}</div>}
+  {tab==="Payouts"&&<div className={card+" overflow-x-auto"}>{withdrawals.length===0?<Empty title="No withdrawals yet" text="Your payout history appears here."/>:<table className="w-full text-sm"><thead className="text-xs text-muted"><tr className="text-left border-b border-white/10"><th className="p-3">Date</th><th>Method</th><th>Status</th><th className="text-right pr-3">Amount</th></tr></thead>
+   <tbody>{withdrawals.map(w=><tr key={w.id} className="border-b border-white/5"><td className="p-3">{dateStr(w.date)}</td><td>{w.msisdn||"Mobile money"}</td><td><Chip tone={Date.now()-w.date>60000?"green":"amber"}>{Date.now()-w.date>60000?"Paid (demo)":"Processing"}</Chip></td><td className="text-right pr-3">{ugx(w.amount)}</td></tr>)}</tbody></table>}</div>}
+  {open&&<Modal title="Withdraw earnings" onClose={()=>setOpen(false)}><p className="text-sm text-muted mb-3">Available: <b className="text-white">{ugx(balance)}</b> • To: {profile.payout||"no payout number"}</p><input inputMode="numeric" value={amt} onChange={e=>setAmt(e.target.value)} placeholder="Amount in UGX" aria-label="Amount" className={input}/>{err&&<p className="text-red-400 text-sm mt-2">{err}</p>}
+   <div className="flex justify-end gap-3 mt-6"><button onClick={()=>setOpen(false)} className={btn}>Cancel</button><button onClick={submit} className={btnPrimary}>Request withdrawal</button></div></Modal>}</div>}

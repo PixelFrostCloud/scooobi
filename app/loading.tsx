@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="p-6 space-y-3" aria-busy="true" aria-label="Loading">{[0,1,2,3].map(i=><div key={i} className="h-12 rounded bg-white/10 animate-pulse"/>)}</div>}
