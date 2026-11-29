@@ -1,4 +1,4 @@
-# Sonora architecture: Studio and audio/video continuity
+# Scooobi architecture: Studio and audio/video continuity
 
 ## Domain model (`lib/studio/types.ts`, `store/studio.ts`)
 A **Song** is one entity with up to two renditions: `audioId` and `videoId` (blobs in IndexedDB) plus

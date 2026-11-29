@@ -1,11 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/store/auth";
 import Modal from "./Modal";
 import ImagePicker from "./ImagePicker";
+import { AccountSnapshot, ApiError, getAccountSnapshot, saveAccountProfile } from "@/lib/api";
 export default function EditProfileModal({onClose}:{onClose:()=>void}){
- const {user,photo,rename,setPhoto}=useAuth();const [n,setN]=useState(user??"");const [ph,setPh]=useState<string|undefined>(photo);const [err,setErr]=useState("");
- const save=()=>{if(!n.trim()){setErr("Enter a name.");return}rename(n.trim());setPhoto(ph);onClose()};
- return <Modal title="Profile details" onClose={onClose}><div className="flex gap-4"><ImagePicker value={ph} onChange={setPh} color="#ea580c" round className="w-32"/>
-  <div className="flex-1"><input autoFocus value={n} onChange={e=>setN(e.target.value)} onKeyDown={e=>e.key==="Enter"&&save()} placeholder="Display name" className="w-full bg-white/10 rounded px-3 py-2 outline-none focus:ring-1 ring-white"/>{err&&<p className="text-red-400 text-sm mt-1">{err}</p>}<p className="text-xs text-muted mt-3">Your photo is resized and stored in this browser only.</p></div></div>
-  <div className="flex justify-end mt-6"><button onClick={save} className="bg-white text-black font-bold rounded-full px-8 py-3 hover:scale-105 transition">Save</button></div></Modal>}
+ const {user,photo,rename,setPhoto}=useAuth();const [n,setN]=useState(user??"");const [dob,setDob]=useState("");const [country,setCountry]=useState("");const [bio,setBio]=useState("");const [ph,setPh]=useState<string|undefined>(photo);const [err,setErr]=useState("");const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);
+ useEffect(()=>{getAccountSnapshot().then((s:AccountSnapshot)=>{setN(s.profile.display_name);setDob(s.profile.date_of_birth);setCountry(s.profile.country);setBio(s.profile.bio)}).catch(e=>setErr(e instanceof ApiError?e.message:"Could not load profile details.")).finally(()=>setLoading(false))},[]);
+ const save=async()=>{if(!n.trim()){setErr("Enter a display name.");return}setErr("");setBusy(true);try{const result=await saveAccountProfile({display_name:n.trim(),date_of_birth:dob,country,bio});rename(result.profile.display_name);setPhoto(ph);onClose()}catch(error){setErr(error instanceof ApiError?error.message:"Could not save your profile.")}finally{setBusy(false)}};
+ return <Modal title="Profile details" onClose={onClose}><div className="flex flex-col sm:flex-row gap-4"><ImagePicker value={ph} onChange={setPh} color="#ea5800" round className="w-28 shrink-0"/>
+  <div className="flex-1 grid gap-3"><input autoFocus value={n} onChange={e=>setN(e.target.value)} placeholder="Display name" aria-label="Display name" className="w-full bg-white/10 rounded px-3 py-2 outline-none focus:ring-1 ring-white"/>
+   <label className="grid gap-1 text-sm text-muted">Date of birth<input type="date" value={dob} onChange={e=>setDob(e.target.value)} placeholder="YYYY-MM-DD" aria-label="Date of birth" className="w-full bg-white/10 text-white rounded px-3 py-2 outline-none focus:ring-1 ring-white"/></label>
+   <input value={country} onChange={e=>setCountry(e.target.value)} placeholder="Country or region" aria-label="Country or region" className="w-full bg-white/10 rounded px-3 py-2 outline-none focus:ring-1 ring-white"/>
+   <textarea value={bio} onChange={e=>setBio(e.target.value)} placeholder="A little about you (optional)" aria-label="Bio" maxLength={500} rows={3} className="w-full bg-white/10 rounded px-3 py-2 outline-none focus:ring-1 ring-white resize-y"/>
+   {err&&<p className="text-red-400 text-sm" role="alert">{err}</p>}<p className="text-xs text-muted">Email and username are account identifiers. Your photo is stored in this browser.</p></div></div>
+  <div className="flex justify-end mt-6"><button disabled={busy||loading} onClick={save} className="bg-white text-black font-bold rounded-full px-8 py-3 hover:scale-105 transition disabled:opacity-60">{loading?"Loading…":busy?"Saving…":"Save changes"}</button></div></Modal>}

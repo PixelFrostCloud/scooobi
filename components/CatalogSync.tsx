@@ -1,7 +1,24 @@
 "use client";
 import { useEffect } from "react";
-import { useStudio } from "@/store/studio";
-import { registerFromStudio } from "@/lib/catalog";
+import { syncListenerCatalog, syncListenerStations } from "@/lib/catalog";
+import { useCatalog } from "@/store/catalog";
 export default function CatalogSync(){
- useEffect(()=>{let t:ReturnType<typeof setTimeout>|undefined;const run=()=>{if(t)clearTimeout(t);t=setTimeout(()=>{registerFromStudio().catch(()=>{})},150)};run();const un=useStudio.subscribe(run);return()=>{un();if(t)clearTimeout(t)}},[]);
+ const retryCount=useCatalog(state=>state.retryCount);
+ useEffect(()=>{
+  let live=true;
+  const run=()=>{
+   if(!live)return;
+   void syncListenerCatalog().then(()=>{
+    if(live)useCatalog.getState().setStatus("ready");
+   }).catch((cause:unknown)=>{
+    if(live&&useCatalog.getState().status!=="ready"){
+     useCatalog.getState().setStatus("error",cause instanceof Error?cause.message:"Could not load the music catalog.");
+    }
+   });
+   void syncListenerStations().catch(()=>{});
+  };
+  run();
+  const poll=window.setInterval(run,30000);
+  return()=>{live=false;window.clearInterval(poll)};
+ },[retryCount]);
  return null}

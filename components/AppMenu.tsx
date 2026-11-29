@@ -6,11 +6,12 @@ const H=({children}:{children:string})=><p className="px-3 pt-3 pb-1 text-xs upp
 export default function AppMenu({onClose}:{onClose:()=>void}){
  const p=usePlayer();const ui=useUI();const b="block w-full text-left px-3 py-2 rounded text-sm hover:bg-white/10";
  const run=(f:()=>void)=>()=>{f();onClose()};
+ const toggleFullscreen=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw new Error("Full screen is not available in this browser.")}catch{ui.notify("Could not toggle full screen.")}};
  return <div className="max-h-[70vh] overflow-y-auto scroll">
   <H>View</H>
   <button className={b} onClick={run(()=>p.set({rightOpen:!p.rightOpen}))}>{p.rightOpen?"Hide":"Show"} now playing view</button>
   <button className={b} onClick={run(()=>p.set({libCollapsed:!p.libCollapsed}))}>{p.libCollapsed?"Expand":"Collapse"} Your Library</button>
-  <button className={b} onClick={run(()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()})}>Toggle full screen</button>
+  <button className={b} onClick={run(toggleFullscreen)}>Toggle full screen</button>
   <H>Playback</H>
   <button className={b} onClick={run(()=>p.playing?p.toggle():p.play())}>{p.playing?"Pause":"Play"}</button>
   <button className={b} onClick={run(p.next)}>Next</button><button className={b} onClick={run(p.prev)}>Previous</button>
@@ -22,5 +23,5 @@ export default function AppMenu({onClose}:{onClose:()=>void}){
   <H>Account</H>
   <Link href="/account" onClick={onClose} className={b}>Account</Link><Link href="/settings" onClick={onClose} className={b}>Settings</Link>
   <H>Help</H>
-  <button className={b} onClick={run(()=>ui.open("shortcuts"))}>Keyboard shortcuts</button><button className={b} onClick={run(()=>ui.open("about"))}>About Sonora</button>
-  <Link href="/help" onClick={onClose} className={b}>Support</Link><Link href="/legal" onClick={onClose} className={b}>Legal</Link></div>}
+  <button className={b} onClick={run(()=>ui.open("shortcuts"))}>Keyboard shortcuts</button><button className={b} onClick={run(()=>ui.open("about"))}>About Scooobi</button>
+  <Link href="/help" onClick={onClose} className={b}>Support</Link><Link href="/legal" onClick={onClose} className={b}>Legal</Link><Link href="/admin" onClick={onClose} className={b}>Admin console (demo)</Link></div>}

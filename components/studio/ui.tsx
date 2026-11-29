@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useAssetUrl } from "@/lib/studio/blob";
 import { Music } from "lucide-react";
 export const card="rounded-2xl border border-white/10 bg-[#121212]";
@@ -15,5 +16,5 @@ export function Chip({children,tone="gray"}:{children:React.ReactNode;tone?:"gra
 export function Stat({label,value,sub,delta}:{label:string;value:string;sub?:string;delta?:number}){return <div className="p-4"><p className="text-xs text-muted">{label}</p><p className="text-3xl font-extrabold mt-1">{value}{delta!==undefined&&<span className={`ml-2 text-sm font-bold ${delta>=0?"text-accent":"text-red-400"}`}>{delta>=0?"▲":"▼"}{Math.abs(delta)}%</span>}</p>{sub&&<p className="text-xs text-muted mt-1">{sub}</p>}</div>}
 export function Empty({title,text,action}:{title:string;text:string;action?:React.ReactNode}){return <div className="text-center py-14 px-6"><div className="w-16 h-16 mx-auto rounded-full bg-white/10 grid place-items-center mb-4"><Music className="text-muted"/></div><h2 className="font-bold text-lg">{title}</h2><p className="text-sm text-muted mt-1 mb-5">{text}</p>{action}</div>}
 export function Progress({value}:{value:number}){return <div className="h-1.5 rounded bg-white/15 overflow-hidden"><div className="h-full bg-accent transition-all" style={{width:`${Math.round(value*100)}%`}}/></div>}
-export function CoverThumb({id,size=56,round=false,className=""}:{id?:string|null;size?:number;round?:boolean;className?:string}){const u=useAssetUrl(id);return <span className={`shrink-0 inline-grid place-items-center bg-[#2a2a2a] overflow-hidden ${round?"rounded-full":"rounded-md"} ${className}`} style={{width:size,height:size}}>{u?<img src={u} alt="" className="w-full h-full object-cover"/>:<Music size={size/2.5} className="text-muted"/>}</span>}
+export function CoverThumb({id,size=56,round=false,className=""}:{id?:string|null;size?:number;round?:boolean;className?:string}){const u=useAssetUrl(id);const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[u]);return <span className={`shrink-0 inline-grid place-items-center bg-[#2a2a2a] overflow-hidden ${round?"rounded-full":"rounded-md"} ${className}`} style={{width:size,height:size}}>{u&&!failed?<img src={u} alt="" onError={()=>setFailed(true)} className="w-full h-full object-cover"/>:<Music size={size/2.5} className="text-muted"/>}</span>}
 export function Crumb({href,label}:{href:string;label:string}){return <Link href={href} className="text-sm text-muted hover:text-white">← {label}</Link>}

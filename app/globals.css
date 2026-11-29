@@ -1,5 +1,10 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 html,body{height:100%;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+.app-viewport{height:100vh;height:100dvh}
+.mobile-navigation{height:calc(3.5rem + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+.track-row-actions>button{min-width:2rem;min-height:2rem;display:grid;place-items:center}
+.track-action-hover{opacity:1}
+@media (hover:hover){.track-action-hover{opacity:0}.group:hover .track-action-hover,.track-action-hover:focus-visible{opacity:1}}
 .scroll::-webkit-scrollbar{width:12px;height:12px}
 .scroll::-webkit-scrollbar-button{display:none}
 .scroll::-webkit-scrollbar-track{background:transparent}
@@ -17,7 +22,10 @@ html,body{height:100%;background:#000;color:#fff;font-family:Inter,system-ui,san
 .spot-range::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;opacity:0}
 .spot-range:hover::-moz-range-thumb{opacity:1}
 .spot-range:disabled{cursor:default}
+@media (hover:none){.spot-range::-webkit-slider-thumb,.mobile-range::-webkit-slider-thumb{opacity:1}.spot-range::-moz-range-thumb,.mobile-range::-moz-range-thumb{opacity:1}}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
+:is(input,textarea,select):focus{outline:none;box-shadow:none!important}
+label:focus-within{box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .skip{position:absolute;left:-999px;top:0;background:#fff;color:#000;padding:8px 16px;z-index:200}.skip:focus{left:8px;top:8px}
 

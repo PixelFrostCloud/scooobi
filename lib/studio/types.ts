@@ -1,12 +1,12 @@
 export type Vis="draft"|"private"|"public"|"scheduled";
 export type Credit={id:string;name:string;role:string};
-export type Split={id:string;name:string;role:string;pct:number;email:string};
+export type Split={id:string;name:string;role:string;pct:number;email:string;isOwner?:boolean;status?:"pending"|"accepted"};
 export type LyricLine={id:string;t:number|null;l:string};
 export type Song={id:string;title:string;desc:string;background:string;genre:string;language:string;explicit:boolean;releaseDate:string;visibility:Vis;publishAt:string;
- coverId:string|null;audioId:string|null;videoId:string|null;audioName:string;videoName:string;duration:number;videoDuration:number;offset:number;aligned:boolean;
- lyrics:LyricLine[];credits:Credit[];splits:Split[];isrc:string;owner:string;pline:string;license:string;rightsConfirmed:boolean;albumId:string|null;radio:boolean;tags:string[];createdAt:number};
+ coverId:string|null;audioId:string|null;videoId:string|null;audioName:string;videoName:string;duration:number;videoDuration:number;offset:number;aligned:boolean;mediaType:"audio"|"video"|"audio_video";
+ lyrics:LyricLine[];credits:Credit[];splits:Split[];isrc:string;owner:string;pline:string;license:string;rightsConfirmed:boolean;review:"none"|"pending"|"approved"|"rejected";reviewNote:string;takedown:boolean;albumId:string|null;radio:boolean;tags:string[];createdAt:number};
 export type Album={id:string;title:string;desc:string;kind:"Album"|"EP"|"Single";coverId:string|null;releaseDate:string;visibility:Vis;songIds:string[];label:string;upc:string;credits:Credit[];createdAt:number};
-export type Bucket={streams:number;watchSec:number;shares:number;likes:number};
+export type Bucket={streams:number;watchSec:number;shares:number;likes:number;earnedUgx?:number};
 export type Stats=Record<string,Record<string,Bucket>>;
 export type Comment={id:string;songId:string;user:string;text:string;date:number;hearted:boolean;hidden:boolean;reply:string};
 export type Withdrawal={id:string;date:number;amount:number;msisdn:string};

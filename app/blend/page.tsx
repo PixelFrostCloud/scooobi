@@ -1,10 +1,17 @@
 "use client";
-import { useState } from "react";
-import { Plus, UserRound } from "lucide-react";
-export default function Blend(){const [note,setNote]=useState("");
- const invite=async()=>{try{await navigator.clipboard.writeText(location.href);setNote("Invite link copied. Demo only: no friends are connected.")}catch{setNote("Demo only: no friends are connected.")}};
+import { useEffect, useState } from "react";
+import { Plus, UserRound, Users } from "lucide-react";
+import { getBlendInvite, getBlendInviteDetails, joinBlendInvite } from "@/lib/api";
+import { useAuth } from "@/store/auth";
+import { useLibrary } from "@/store/library";
+
+export default function Blend(){const [note,setNote]=useState("");const [playlistId,setPlaylistId]=useState("");const [token,setToken]=useState("");const [blendName,setBlendName]=useState("");const [count,setCount]=useState(1);const [busy,setBusy]=useState(false);const {user}=useAuth();const {importRemote}=useLibrary();
+ useEffect(()=>{const q=new URLSearchParams(location.search);setPlaylistId(q.get("playlist")||"");setToken(q.get("invite")||"")},[]);
+ useEffect(()=>{if(!token)return;getBlendInviteDetails(token).then(({invite})=>{setBlendName(invite.playlist.name);setCount(invite.playlist.collaborators);importRemote([invite.playlist])}).catch(e=>setNote(e.message))},[token,importRemote]);
+ const invite=async()=>{if(!user){setNote("Log in to invite collaborators.");return}if(!playlistId){setNote("Create a Blend from the + menu first.");return}setBusy(true);try{const data=await getBlendInvite(playlistId);setToken(data.token);const url=new URL(location.href);url.searchParams.set("invite",data.token);await navigator.clipboard.writeText(url.toString());setNote("Invite link copied. Share it with up to 9 friends.")}catch(e){setNote(e instanceof Error?e.message:"Could not create an invitation.")}finally{setBusy(false)}};
+ const join=async()=>{if(!token)return;setBusy(true);try{const data=await joinBlendInvite(token);importRemote([data.playlist]);setBlendName(data.playlist.name);setCount(data.playlist.collaborators);setNote("You joined the Blend. Its mix is now updated from members’ public playlists.")}catch(e){setNote(e instanceof Error?e.message:"Could not join this Blend.")}finally{setBusy(false)}};
  return <div className="min-h-full bg-panel flex flex-col"><div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-10">
-  <div className="flex mb-12"><span className="w-[128px] h-[128px] rounded-full bg-[#7a7a7a] grid place-items-center z-10"><UserRound size={56} className="text-white/80"/></span><span className="w-[128px] h-[128px] rounded-full bg-[#6a6a6a] grid place-items-center -ml-3"><Plus size={56} strokeWidth={1.25} className="text-white/80"/></span></div>
-  <h1 className="text-2xl font-bold mb-3">Invite friends</h1><p className="text-muted max-w-[420px]">Pick a friend to create a Blend with—a playlist that shows how your music taste matches up.</p>
-  <button onClick={invite} className="mt-8 bg-white text-black font-bold rounded-full px-8 h-12 hover:scale-105 transition">Invite</button>{note&&<p className="text-sm text-muted mt-4">{note}</p>}</div>
-  <p className="bg-[#1a1a1a] text-muted text-xs text-center px-6 py-5">Note: You may invite up to 10 people. Connected people will see your profile picture and username. Inviting friends will create playlists and use other recommendation features that match your taste.</p></div>}
+  <div className="flex mb-12"><span className="w-[100px] h-[100px] rounded-full bg-[#7a7a7a] grid place-items-center z-10"><UserRound size={44} className="text-white/80"/></span><span className="w-[100px] h-[100px] rounded-full bg-[#6a6a6a] grid place-items-center -ml-3"><Plus size={42} strokeWidth={1.25} className="text-white/80"/></span></div>
+  <h1 className="text-2xl font-bold mb-3">{blendName||"Create a Blend"}</h1><p className="text-muted max-w-[420px]">Invite friends to combine your music tastes. Their public playlist tracks refresh the shared mix as people join.</p>{playlistId&&<p className="mt-3 text-sm text-muted flex gap-2 items-center"><Users size={16}/>{count} of 10 members</p>}
+  <div className="flex gap-3 mt-8">{token&&<button disabled={busy} onClick={()=>user?void join():location.assign(`/login?next=${encodeURIComponent(location.pathname+location.search)}`)} className="border border-white/30 font-bold rounded-full px-7 h-12 hover:bg-white/10 disabled:opacity-50">{user?"Join Blend":"Log in to join"}</button>}<button disabled={busy} onClick={()=>void invite()} className="bg-white text-black font-bold rounded-full px-8 h-12 hover:scale-105 transition disabled:opacity-50">{busy?"Working…":playlistId?"Invite friends":"Create a Blend"}</button></div>{note&&<p className="text-sm text-muted mt-4">{note}</p>}</div>
+  <p className="bg-[#1a1a1a] text-muted text-xs text-center px-6 py-5">Blends can include up to 10 members. Only public playlists are used to shape the shared mix.</p></div>}

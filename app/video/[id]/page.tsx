@@ -1,42 +1,197 @@
 "use client";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Download, Share2 } from "lucide-react";
-import { slug, tracks, videos } from "@/lib/data";
+import { Bookmark, ChevronLeft, Download, Share2 } from "lucide-react";
+import { isCatalogVideoId, slug, tracks, videos } from "@/lib/data";
+import { useCatalog } from "@/store/catalog";
 import { useVideo } from "@/store/video";
 import { usePlayer } from "@/store/player";
 import { useUI } from "@/store/ui";
 import { useLibrary } from "@/store/library";
 import { useMounted } from "@/hooks/useMounted";
-import { switchToVideo } from "@/lib/sync";
-import VideoCard from "@/components/VideoCard";
-import Toggle from "@/components/Toggle";
+import { hasLinkedAudio, switchToVideo } from "@/lib/sync";
+import { VideoQueueRow } from "@/components/VideoCard";
 import ModeToggle from "@/components/ModeToggle";
 import MobileVideoControls from "@/components/MobileVideoControls";
-// Layout: the video is pinned at the top (theatre band) and never scrolls away; details and "Up next" scroll underneath.
-export default function VideoPage(){
- const {id}=useParams<{id:string}>();const v=videos.find(x=>x.id===id);const vs=useVideo();const ui=useUI();const lib=useLibrary();const m=useMounted();const [more,setMore]=useState(false);
- const setSlot=useCallback((el:HTMLDivElement|null)=>useVideo.getState().set({pageSlot:el}),[]);
- useEffect(()=>{if(v)useVideo.getState().open(v.id)},[v?.id]);
- useEffect(()=>()=>{setTimeout(()=>{const s=useVideo.getState();if(s.pageSlot)return;if(!s.id)return;if(s.playing&&window.innerWidth>=768)s.set({mini:true});else s.set({playing:false})},0)},[]);
- if(!v) return <div className="p-10 text-center"><h1 className="text-2xl font-bold">Video not found</h1><Link href="/video" className="underline">Browse videos</Link></div>;
- const tr=v.linkedTrack?tracks.find(x=>x.id===v.linkedTrack):undefined;const up=videos.filter(x=>x.id!==v.id);const saved=m&&lib.saved.includes("vid-"+v.id);const active=vs.id===v.id;const inMini=vs.mini&&active;
- const watch=()=>{const p=usePlayer.getState();if(tr&&p.playing&&p.current===tr.id)switchToVideo(tr);else vs.open(v.id)};
- const act="flex items-center gap-2 bg-white/10 hover:bg-white/20 rounded-full px-4 h-9 text-sm font-bold";
- return <div>
-  <div className="sticky top-0 z-20 bg-black border-b border-white/10">
-   <div className="mx-auto" style={{width:"min(100%, max(320px, calc((100vh - 240px) * 16 / 9)))"}}>
-    <div ref={setSlot} className="relative aspect-video bg-black overflow-hidden">
-     {!active&&<div className="absolute inset-0 grid place-items-center text-center p-4"><div><p className="font-bold mb-1">Not playing as video</p><p className="text-sm text-muted mb-4">{tr?"This song is playing as audio.":"Press play to start."}</p><button onClick={watch} className="bg-white text-black font-bold rounded-full px-6 py-2.5 text-sm hover:scale-105 transition">Watch video</button></div></div>}
-     {inMini&&<div className="absolute inset-0 grid place-items-center text-center p-4"><div><p className="font-bold">Playing in the miniplayer</p><button onClick={()=>vs.set({mini:false})} className="mt-3 bg-white text-black font-bold rounded-full px-5 py-2 text-sm">Bring it back</button></div></div>}</div>
-    {active&&<MobileVideoControls track={tr} dur={v.duration}/>}</div></div>
-  <div className="px-4 md:px-8 pb-12 max-w-[1280px] mx-auto">
-   <h1 className="text-xl md:text-3xl font-extrabold mt-5 break-words">{v.title}</h1>
-   <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mt-3"><Link href={`/artist/${slug(v.artist)}`} className="font-bold hover:underline">{v.artist}</Link><span className="text-sm text-muted">Video • {Math.floor(v.duration/60)}:{String(Math.floor(v.duration%60)).padStart(2,"0")}</span>
-    {tr&&<span className="flex items-center gap-2 text-sm text-muted">Playing as<ModeToggle mode={active?"video":"audio"} track={tr}/></span>}
-    <div className="sm:ml-auto flex flex-wrap gap-2"><button onClick={()=>lib.toggleSave("vid-"+v.id)} aria-pressed={saved} className={act}>{saved?"Saved":"Save"}</button><button onClick={()=>ui.share(location.href)} className={act}><Share2 size={16}/>Share</button><button onClick={()=>ui.open("premium")} className={act}><Download size={16}/>Download</button></div></div>
-   <div className="mt-4 bg-card rounded-lg p-4 max-w-[900px]"><p className={`text-sm text-muted ${more?"":"line-clamp-2"}`}>{v.desc}</p><button onClick={()=>setMore(x=>!x)} className="text-sm font-bold mt-2 hover:underline">{more?"Show less":"Show more"}</button></div>
-   <p className="hidden md:block text-xs text-muted mt-3">Keyboard: Space play/pause, ← → seek 5 seconds, M mute, F full screen. Double-click the video for full screen.</p>
-   <section className="mt-8" aria-label="Up next"><div className="flex flex-wrap items-center justify-between gap-3 mb-3"><h2 className="text-xl font-bold">Up next</h2><div className="w-full sm:w-[280px] [&>div]:py-1"><Toggle k="autoplay" title="Autoplay next video"/></div></div>
-    <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 -mx-3">{up.map(x=><VideoCard key={x.id} v={x}/>)}</div></section></div></div>}
+
+const formatDuration = (seconds: number) => (
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`
+);
+
+export default function VideoPage() {
+  const { id } = useParams<{ id: string }>();
+  const catalogVersion = useCatalog((state) => state.ver);
+  void catalogVersion;
+  const catalogVideos = videos.filter((video) => isCatalogVideoId(video.id));
+  const video = catalogVideos.find((item) => item.id === id);
+  const currentVideoId = useVideo((state) => state.id);
+  const miniPlayer = useVideo((state) => state.mini);
+  const queue = useVideo((state) => state.queue);
+  const ui = useUI();
+  const library = useLibrary();
+  const mounted = useMounted();
+  const [more, setMore] = useState(false);
+  const setSlot = useCallback((element: HTMLDivElement | null) => {
+    useVideo.getState().set({ pageSlot: element });
+  }, []);
+
+  useEffect(() => {
+    if (!video) return;
+    const linkedTrack = video.linkedTrack
+      ? tracks.find((track) => track.id === video.linkedTrack)
+      : undefined;
+    if (linkedTrack && hasLinkedAudio(video)) {
+      const player = usePlayer.getState();
+      if (player.current === linkedTrack.id && !player.playing) player.play(linkedTrack.id);
+      switchToVideo(linkedTrack, player.current === linkedTrack.id ? undefined : 0, false);
+    } else {
+      useVideo.getState().open(video.id);
+    }
+  }, [video?.id]);
+
+  useEffect(() => () => {
+    setTimeout(() => {
+      const state = useVideo.getState();
+      if (state.pageSlot || !state.id) return;
+      if (state.playing && window.innerWidth >= 768) state.set({ mini: true });
+      else state.set({ playing: false });
+    }, 0);
+  }, []);
+
+  if (!video) {
+    return (
+      <div className="p-10 text-center">
+        <h1 className="text-2xl font-bold">Video not found</h1>
+        <Link href="/video" className="mt-3 inline-block text-sm font-bold hover:underline">Browse videos</Link>
+      </div>
+    );
+  }
+
+  const track = video.linkedTrack
+    ? tracks.find((item) => item.id === video.linkedTrack)
+    : undefined;
+  const artistRouteId = track?.artistInfo ? `b-${slug(video.artist)}` : slug(video.artist);
+  const queuedIds = new Set(queue);
+  const queuedVideos = queue
+    .map((queuedId) => catalogVideos.find((item) => item.id === queuedId))
+    .filter((item): item is typeof video => Boolean(item && item.id !== video.id));
+  const upNext = [
+    ...queuedVideos,
+    ...catalogVideos.filter((item) => item.id !== video.id && !queuedIds.has(item.id)),
+  ];
+  const saved = mounted && library.saved.includes(`vid-${video.id}`);
+  const active = currentVideoId === video.id;
+  const inMiniPlayer = miniPlayer && active;
+  const watch = () => {
+    const player = usePlayer.getState();
+    if (track && hasLinkedAudio(video)) {
+      if (player.current !== track.id || !player.playing) player.play(track.id);
+      switchToVideo(track, undefined, false);
+    } else {
+      useVideo.getState().open(video.id);
+    }
+  };
+  const actionClass = "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/10 bg-[#181818] px-4 text-sm font-bold transition-colors hover:bg-[#252525]";
+
+  return (
+    <div className="mx-auto w-full max-w-[1600px] px-4 pb-12 pt-5 md:px-8 lg:pt-8">
+      <Link href="/video" className="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-white/55 transition-colors hover:text-white">
+        <ChevronLeft size={17} />All videos
+      </Link>
+      <div ref={setSlot} className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+        {!active && (
+          <div className="absolute inset-0 grid place-items-center bg-black/50 p-4 text-center">
+            <div>
+              <p className="mb-1 font-bold">Ready to watch?</p>
+              <p className="mb-4 text-sm text-white/65">
+                {track ? "Switch from audio to video." : "Start this video."}
+              </p>
+              <button onClick={watch} className="rounded-full bg-white px-6 py-2.5 text-sm font-bold text-black transition-colors hover:bg-white/85">
+                Watch video
+              </button>
+            </div>
+          </div>
+        )}
+        {inMiniPlayer && (
+          <div className="absolute inset-0 grid place-items-center bg-black/70 p-4 text-center">
+            <div>
+              <p className="font-bold">Video is playing in the mini player</p>
+              <button onClick={() => useVideo.getState().set({ mini: false })} className="mt-3 rounded-full bg-white px-5 py-2 text-sm font-bold text-black hover:bg-white/85">
+                Return to video
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      {active && <MobileVideoControls track={track} dur={video.duration} />}
+
+      <div className="mt-7 flex flex-col gap-5">
+        <div className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="break-words text-2xl font-extrabold leading-tight md:text-3xl">{video.title}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/65">
+              <Link href={`/artist/${artistRouteId}`} className="font-bold text-white hover:underline">{video.artist}</Link>
+              <span aria-hidden="true" className="text-white/35">•</span>
+              <span>Video · {formatDuration(video.duration)}</span>
+              {track && (
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="text-white/35">•</span>
+                  <span>Listen as</span>
+                  <ModeToggle mode={active ? "video" : "audio"} track={track} mini={false} />
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+            <button onClick={() => library.toggleSave(`vid-${video.id}`)} aria-pressed={saved} className={actionClass}>
+              <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
+              {saved ? "Saved" : "Save"}
+            </button>
+            <button onClick={() => ui.share(location.href)} className={actionClass}>
+              <Share2 size={16} />Share
+            </button>
+            <button onClick={() => ui.open("premium")} className={actionClass}>
+              <Download size={16} />Download
+            </button>
+          </div>
+        </div>
+
+        <section className="rounded-xl border border-white/10 bg-[#111] p-4 md:p-5" aria-labelledby="video-about">
+          <h2 id="video-about" className="text-sm font-bold">About this video</h2>
+          <p className={`mt-2 text-sm leading-6 text-white/65 ${more ? "" : "line-clamp-2"}`}>{video.desc}</p>
+          <button onClick={() => setMore((value) => !value)} className="mt-2 text-sm font-bold text-white/80 hover:text-white">
+            {more ? "Show less" : "Show more"}
+          </button>
+        </section>
+      </div>
+
+      <section className="mt-10 border-t border-white/10 pt-6" aria-label="Up next videos">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">Up next</h2>
+            <p className="mt-1 text-sm text-white/55">
+              {queue.length
+                ? `${queue.length} queued · queued videos play first`
+                : "More videos from the Scooobi catalog"}
+            </p>
+          </div>
+          <Link href="/video" className="text-sm font-bold text-white/55 hover:text-white">Browse all videos</Link>
+        </div>
+        {upNext.length > 0 ? (
+          <div className="mt-4 space-y-1">
+            {upNext.map((item, index) => (
+              <VideoQueueRow key={item.id} v={item} index={index + 1} queued={queuedIds.has(item.id)} />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-4 rounded-xl border border-white/10 bg-[#111] px-5 py-6">
+            <p className="font-bold">You&apos;re all caught up</p>
+            <p className="mt-1 text-sm text-white/55">New videos will appear here when they&apos;re added.</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

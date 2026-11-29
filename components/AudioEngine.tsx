@@ -1,18 +1,153 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { tracks } from "@/lib/data";
-import { usePlayer } from "@/store/player";
-import { useSettings } from "@/store/settings";
-import { useProgress } from "@/store/progress";
+
+import { useCallback, useEffect, useRef } from "react";
+import { tracks, videos } from "@/lib/data";
 import { audioRef } from "@/lib/audioRef";
-import { meterTick } from "@/lib/meter";
 import { demoFallback } from "@/lib/demoMedia";
-// Single shared <audio> element for desktop and mobile players.
-export default function AudioEngine(){
- const p=usePlayer();const a=useRef<HTMLAudioElement>(null);const t=tracks.find(x=>x.id===p.current)!;const prog=useProgress.getState();
- useEffect(()=>{audioRef.el=a.current;return()=>{audioRef.el=null}},[]);
- useEffect(()=>{if(a.current)a.current.volume=p.volume},[p.volume]);
- useEffect(()=>{const el=a.current;if(!el)return;prog.set({pos:0,dur:t.duration});if(t.src){el.src=t.src;prog.set({dur:0});p.playing?el.play().catch(()=>p.set({playing:false})):el.pause()}else el.removeAttribute("src")},[p.current]);
- useEffect(()=>{const el=a.current;if(!el||!t.src)return;p.playing?el.play().catch(()=>p.set({playing:false})):el.pause()},[p.playing]);
- return <audio ref={a} onTimeUpdate={e=>{useProgress.getState().set({pos:e.currentTarget.currentTime});if(t.songId)meterTick(t.songId,e.currentTarget.currentTime,"audio")}} onLoadedMetadata={e=>useProgress.getState().set({dur:e.currentTarget.duration})}
-  onError={e=>{const el=e.currentTarget;demoFallback(el.getAttribute("src")).then(u=>{if(u){el.src=u;el.load();if(usePlayer.getState().playing)el.play().catch(()=>{})}})}} onEnded={()=>{const el=a.current!;if(p.repeat){el.currentTime=0;el.play()}else if(useSettings.getState().autoplay||usePlayer.getState().queue.length)p.next();else p.set({playing:false})}}/>}
+import { meterTick } from "@/lib/meter";
+import { useVideo } from "@/store/video";
+import { useCatalog } from "@/store/catalog";
+import { usePlayer } from "@/store/player";
+import { useProgress } from "@/store/progress";
+import { useSettings } from "@/store/settings";
+import { useUI } from "@/store/ui";
+
+function closeLinkedVideo(trackId: string) {
+  const videoState = useVideo.getState();
+  const video = videos.find((item) => item.id === videoState.id);
+  if (video?.linkedTrack === trackId) videoState.close();
+}
+
+// One shared audio element powers the desktop and mobile players. Catalog
+// entries are populated asynchronously from Django, so track/source changes
+// must also react to catalog refreshes, not only player state changes.
+export default function AudioEngine() {
+  const player = usePlayer();
+  const catalogVersion = useCatalog((state) => state.ver);
+  const audio = useRef<HTMLAudioElement>(null);
+  const loadedTrackKey = useRef("");
+  const track = tracks.find((item) => item.id === player.current);
+  const source = track?.src;
+  const trackKey = `${player.current}:${source ?? ""}`;
+
+  useEffect(() => {
+    audioRef.el = audio.current;
+    return () => {
+      audioRef.el = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (audio.current) audio.current.volume = player.volume;
+  }, [player.volume]);
+
+  useEffect(() => {
+    const element = audio.current;
+    if (!element) return;
+    if (loadedTrackKey.current === trackKey) return;
+    loadedTrackKey.current = trackKey;
+
+    element.pause();
+    // Crossfade lowers the element volume directly; restore the selected
+    // player volume whenever a different song becomes active.
+    element.volume = usePlayer.getState().volume;
+    useProgress.getState().set({ pos: 0, dur: track?.duration ?? 0 });
+
+    if (!source) {
+      // Removing src alone can leave a browser decoder attached to the old
+      // media resource. load() resets it before another track is selected.
+      element.removeAttribute("src");
+      element.load();
+      if (usePlayer.getState().playing) usePlayer.getState().set({ playing: false });
+      return;
+    }
+
+    if (element.src !== new URL(source, window.location.href).href) {
+      element.src = source;
+      element.load();
+    }
+    if (usePlayer.getState().playing) {
+      element.play().catch(() => usePlayer.getState().set({ playing: false }));
+    }
+  }, [player.current, source, catalogVersion, track?.duration, trackKey]);
+
+  useEffect(() => {
+    const element = audio.current;
+    if (!element || !source) return;
+
+    if (player.playing) {
+      element.play().catch(() => usePlayer.getState().set({ playing: false }));
+    } else {
+      element.pause();
+    }
+  }, [player.playing, source]);
+
+  const handleError = useCallback((element: HTMLAudioElement) => {
+    const currentSource = element.getAttribute("src");
+    if (!currentSource) return;
+
+    // Keep the existing embedded demo fallback for demo videos only. Uploaded
+    // songs must never be replaced with unrelated sample media.
+    demoFallback(currentSource).then((fallback) => {
+      if (!fallback) {
+        usePlayer.getState().set({ playing: false });
+        useUI.getState().notify("This song could not be loaded. Check the audio file and backend media URL.");
+        return;
+      }
+      element.src = fallback;
+      element.load();
+      if (usePlayer.getState().playing) element.play().catch(() => usePlayer.getState().set({ playing: false }));
+    });
+  }, []);
+
+  return (
+    <audio
+      ref={audio}
+      preload="auto"
+      onCanPlay={(event) => {
+        if (usePlayer.getState().playing) {
+          event.currentTarget.play().catch(() => usePlayer.getState().set({ playing: false }));
+        }
+      }}
+      onTimeUpdate={(event) => {
+        const element = event.currentTarget;
+        useProgress.getState().set({ pos: element.currentTime });
+        if (track?.songId) meterTick(track.songId, element.currentTime, "audio");
+
+        const state = usePlayer.getState();
+        const hasQueuedTrack = state.queue.some((id) => !tracks.find((item) => item.id === id)?.explicit || useSettings.getState().explicit);
+        const hasSequenceTrack = state.sequence.slice(state.sequenceIndex + 1)
+          .some((id) => !tracks.find((item) => item.id === id)?.explicit || useSettings.getState().explicit);
+        const hasNext = hasQueuedTrack || hasSequenceTrack || useSettings.getState().autoplay;
+        const fadeDuration = state.transitionSeconds || useSettings.getState().fadeDuration;
+        if (fadeDuration > 0 && hasNext && Number.isFinite(element.duration)) {
+          const remaining = element.duration - element.currentTime;
+          element.volume = remaining < fadeDuration
+            ? state.volume * Math.max(0, remaining / fadeDuration)
+            : state.volume;
+        }
+      }}
+      onLoadedMetadata={(event) => {
+        useProgress.getState().set({ dur: event.currentTarget.duration });
+      }}
+      onError={(event) => handleError(event.currentTarget)}
+      onEnded={() => {
+        const element = audio.current;
+        if (!element) return;
+        const state = usePlayer.getState();
+        const endedTrack = state.current;
+        if (state.repeat) {
+          element.currentTime = 0;
+          element.play().catch(() => usePlayer.getState().set({ playing: false }));
+        } else if (useSettings.getState().autoplay || state.queue.length) {
+          state.next();
+          const nextState = usePlayer.getState();
+          if (nextState.current === endedTrack && !nextState.playing) closeLinkedVideo(endedTrack);
+        } else {
+          state.set({ playing: false });
+          closeLinkedVideo(endedTrack);
+        }
+      }}
+    />
+  );
+}

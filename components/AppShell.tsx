@@ -12,8 +12,9 @@ import FullscreenPlayer from "./FullscreenPlayer";
 import MiniPlayer from "./MiniPlayer";
 import VideoEngine from "./VideoEngine";
 import Toast from "./Toast";
+import PlatformNotices from "./PlatformNotices";
 import CatalogSync from "./CatalogSync";
 export default function AppShell({children}:{children:React.ReactNode}){
- return <div className="h-screen flex flex-col bg-black"><a href="#main" className="skip">Skip to main content</a><TopNavigation/>
+ return <div className="app-viewport flex flex-col bg-black"><a href="#main" className="skip">Skip to main content</a><PlatformNotices/><TopNavigation/>
   <ShellBody>{children}</ShellBody>
   <ResponsiveDefaults/><AudioEngine/><MobilePlayer/><BottomMusicPlayer/><MobileNavigation/><CreatePlaylistModal/><LoginGate/><GlobalDialogs/><FullscreenPlayer/><VideoEngine/><MiniPlayer/><Toast/><CatalogSync/></div>}

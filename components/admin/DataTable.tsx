@@ -1,0 +1,32 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ChevronDown, ChevronUp, Download, Search } from "lucide-react";
+import { card, Empty, input } from "@/components/studio/ui";
+import { useCan } from "@/lib/admin/rbac";
+export type Col<T>={key:string;label:string;render?:(r:T)=>React.ReactNode;sort?:(r:T)=>string|number;align?:"right";className?:string};
+export type FilterDef<T>={key:string;label:string;options:string[];get:(r:T)=>string};
+export type Bulk<T>={label:string;perm:string;danger?:boolean;hide?:(rows:T[])=>boolean;run:(rows:T[])=>void|Promise<void>};
+const csvCell=(v:unknown)=>`"${String(v??"").replace(/"/g,'""')}"`;
+export default function DataTable<T>({rows,cols,rowId,href,search,filters=[],bulk=[],exportName="export",toolbar,emptyText="Nothing here yet.",initialSort}:{rows:T[];cols:Col<T>[];rowId:(r:T)=>string;href?:(r:T)=>string;search:(r:T)=>string;filters?:FilterDef<T>[];bulk?:Bulk<T>[];exportName?:string;toolbar?:React.ReactNode;emptyText?:string;initialSort?:{key:string;dir:1|-1}}){
+ const can=useCan();const [q,setQ]=useState("");const [f,setF]=useState<Record<string,string>>({});const [sort,setSort]=useState(initialSort??null);const [per,setPer]=useState(15);const [page,setPage]=useState(0);const [sel,setSel]=useState<string[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ const list=useMemo(()=>{let r=rows.filter(x=>search(x).toLowerCase().includes(q.toLowerCase())&&filters.every(fl=>!f[fl.key]||fl.get(x)===f[fl.key]));
+  if(sort){const c=cols.find(c=>c.key===sort.key);if(c?.sort){const g=c.sort;r=[...r].sort((a,b)=>{const x=g(a),y=g(b);return (x<y?-1:x>y?1:0)*sort.dir})}}return r},[rows,q,f,sort,cols,filters,search]);
+ const pages=Math.max(1,Math.ceil(list.length/per));const view=list.slice(page*per,page*per+per);const all=view.length>0&&view.every(r=>sel.includes(rowId(r)));
+ const exportCsv=()=>{const head=cols.map(c=>csvCell(c.label)).join(",");const body=list.map(r=>cols.map(c=>csvCell(c.sort?c.sort(r):"")).join(",")).join("\n");const b=new Blob([head+"\n"+body],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=exportName+".csv";a.click();URL.revokeObjectURL(a.href)};
+ const selected=rows.filter(r=>sel.includes(rowId(r)));
+ const visibleBulk=bulk.filter(b=>!b.hide||!b.hide(selected));
+ const runBulk=async(b:Bulk<T>)=>{if(busy)return;setBusy(true);setError("");try{await b.run(selected);setSel([])}catch(e){setError(e instanceof Error?e.message:"Could not complete the selected actions.")}finally{setBusy(false)}};
+ return <div className={card+" overflow-hidden"}>
+  <div className="flex flex-wrap items-center gap-3 p-3 border-b border-white/10">
+   <label className="flex items-center gap-2 bg-[#1f1f1f] rounded-full px-3 h-9 flex-1 min-w-[180px] max-w-[320px] focus-within:ring-2 ring-white"><Search size={16} className="text-muted"/><input value={q} onChange={e=>{setQ(e.target.value);setPage(0)}} placeholder="Search" aria-label="Search" className="bg-transparent outline-none text-sm flex-1"/></label>
+   {filters.map(fl=><select key={fl.key} value={f[fl.key]??""} onChange={e=>{setF({...f,[fl.key]:e.target.value});setPage(0)}} aria-label={fl.label} className="bg-[#1f1f1f] rounded-full px-3 h-9 text-sm"><option value="">{fl.label}: all</option>{fl.options.map(o=><option key={o} value={o}>{o}</option>)}</select>)}
+   <div className="ml-auto flex items-center gap-2">{toolbar}<button onClick={exportCsv} title="Export CSV" className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 px-3 h-9 text-sm font-bold"><Download size={15}/>CSV</button></div></div>
+  {error&&<p role="alert" className="px-4 py-3 border-b border-white/10 text-sm text-red-300">{error}</p>}
+  {sel.length>0&&bulk.length>0&&<div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-accent/10 border-b border-white/10 text-sm"><b>{sel.length} selected</b>{visibleBulk.map(b=><button key={b.label} disabled={busy||!can(b.perm)} title={can(b.perm)?undefined:"Your role cannot do this"} onClick={()=>void runBulk(b)} className={`rounded-full px-3 h-8 font-bold bg-white/10 hover:bg-white/20 disabled:opacity-40 ${b.danger?"text-red-300":""}`}>{busy?"Saving…":b.label}</button>)}<button disabled={busy} onClick={()=>setSel([])} className="ml-auto text-muted underline disabled:opacity-40">Clear</button></div>}
+  {list.length===0?<Empty title="No results" text={emptyText}/>:<div className="overflow-x-auto"><table className="w-full text-sm min-w-[720px]"><thead className="text-xs text-muted"><tr className="text-left border-b border-white/10">
+   {bulk.length>0&&<th className="w-10 px-4 py-3"><input type="checkbox" aria-label="Select all" checked={all} onChange={e=>setSel(e.target.checked?view.map(rowId):[])}/></th>}
+   {cols.map(c=><th key={c.key} className={`py-3 px-3 ${c.align==="right"?"text-right":""}`}>{c.sort?<button onClick={()=>setSort(s=>s?.key===c.key?{key:c.key,dir:s.dir===1?-1:1}:{key:c.key,dir:1})} className="inline-flex items-center gap-1 font-bold hover:text-white">{c.label}{sort?.key===c.key&&(sort.dir===1?<ChevronUp size={12}/>:<ChevronDown size={12}/>)}</button>:c.label}</th>)}</tr></thead>
+   <tbody>{view.map(r=>{const id=rowId(r);return <tr key={id} className="border-b border-white/5 hover:bg-white/5">{bulk.length>0&&<td className="px-4"><input type="checkbox" aria-label="Select row" checked={sel.includes(id)} onChange={e=>setSel(s=>e.target.checked?[...s,id]:s.filter(x=>x!==id))}/></td>}
+    {cols.map((c,i)=><td key={c.key} className={`py-3 px-3 ${c.align==="right"?"text-right":""} ${c.className??""}`}>{i===0&&href?<Link href={href(r)} className="font-bold hover:underline">{c.render?c.render(r):String(c.sort?.(r)??"")}</Link>:c.render?c.render(r):String(c.sort?.(r)??"")}</td>)}</tr>})}</tbody></table></div>}
+  <div className="flex items-center justify-end gap-4 px-4 py-3 text-xs text-muted"><span>Rows per page</span><select value={per} onChange={e=>{setPer(+e.target.value);setPage(0)}} aria-label="Rows per page" className="bg-[#1f1f1f] rounded px-2 py-1 text-white">{[15,30,50,100].map(n=><option key={n}>{n}</option>)}</select><span>{list.length?page*per+1:0}–{Math.min(list.length,page*per+per)} of {list.length}</span><button disabled={page===0} onClick={()=>setPage(p=>p-1)} className="px-2 disabled:opacity-30 text-white">‹</button><button disabled={page>=pages-1} onClick={()=>setPage(p=>p+1)} className="px-2 disabled:opacity-30 text-white">›</button></div></div>}

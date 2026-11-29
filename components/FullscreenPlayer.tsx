@@ -11,11 +11,11 @@ import SaveButton from "./SaveButton";
 import Slider from "./Slider";
 const fmt=(s:number)=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 export default function FullscreenPlayer(){
- const {fs,setFs}=useUI();const p=usePlayer();const {pos,dur}=useProgress();const t=tracks.find(x=>x.id===p.current)!;
- useEffect(()=>{if(!fs)return;const h=(e:KeyboardEvent)=>e.key==="Escape"&&setFs(false);window.addEventListener("keydown",h);
+ const {fs,setFs}=useUI();const p=usePlayer();const {pos,dur}=useProgress();const t=tracks.find(x=>x.id===p.current);
+ useEffect(()=>{if(!fs||!t)return;const h=(e:KeyboardEvent)=>e.key==="Escape"&&setFs(false);window.addEventListener("keydown",h);
   document.documentElement.requestFullscreen?.().catch(()=>{});
-  return()=>{window.removeEventListener("keydown",h);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}},[fs,setFs]);
- if(!fs) return null;
+  return()=>{window.removeEventListener("keydown",h);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}},[fs,setFs,t]);
+ if(!fs||!t) return null;
  const seek=(v:number)=>{if(audioRef.el)audioRef.el.currentTime=v;useProgress.getState().set({pos:v})};
  const ic="text-white/70 hover:text-white";
  return <div role="dialog" aria-modal="true" aria-label="Full screen player" className="fixed inset-0 z-[140] flex flex-col" style={{background:t.color}}><div className="absolute inset-0 bg-black/55"/>

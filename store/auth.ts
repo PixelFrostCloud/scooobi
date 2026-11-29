@@ -1,5 +1,34 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-// DEMO ONLY: no real accounts, passwords are never stored or verified.
-export const useAuth=create<{user:string|null;photo?:string;login:(n:string)=>void;logout:()=>void;rename:(n:string)=>void;setPhoto:(p?:string)=>void}>()(persist(set=>({user:null,photo:undefined,login:n=>set({user:n}),logout:()=>set({user:null}),rename:n=>set({user:n}),setPhoto:photo=>set({photo})}),{name:"sonora-auth"}));
+import { logout as endSession } from "@/lib/api";
+
+type AuthState = {
+  user: string | null;
+  email: string | null;
+  photo?: string;
+  ready: boolean;
+  setUser: (name: string | null, email?: string | null) => void;
+  setReady: (ready: boolean) => void;
+  logout: () => void;
+  rename: (name: string) => void;
+  setPhoto: (photo?: string) => void;
+};
+
+export const useAuth = create<AuthState>()(persist((set) => ({
+  user: null,
+  email: null,
+  photo: undefined,
+  ready: false,
+  setUser: (name, email = null) => set({ user: name, email }),
+  setReady: (ready) => set({ ready }),
+  logout: () => {
+    void endSession().catch(() => undefined).finally(() => set({ user: null, email: null }));
+  },
+  rename: (name) => set({ user: name }),
+  setPhoto: (photo) => set({ photo }),
+}), {
+  name: "sonora-auth",
+  partialize: ({ photo }) => ({ photo }),
+  merge: (persisted, current) => ({ ...current, photo: (persisted as Partial<AuthState>)?.photo }),
+}));

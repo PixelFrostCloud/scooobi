@@ -1,1 +1,5 @@
-export default {}
+const isDevelopment = process.env.NODE_ENV === "development";
+
+export default {
+  distDir: isDevelopment ? ".next-dev" : ".next",
+};

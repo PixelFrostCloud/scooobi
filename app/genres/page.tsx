@@ -1,3 +1,5 @@
-import Link from "next/link";
-import { genres, slug } from "@/lib/data";
-export default function Genres(){return <div className="p-6"><h1 className="text-3xl font-bold mb-4">Browse all</h1><div className="flex gap-2 flex-wrap mb-6 text-sm">{[["Podcasts","/podcasts"],["Audiobooks","/audiobooks"],["Radio","/radio"],["Singles","/singles"],["Videos","/video"]].map(([n,h])=><Link key={h} href={h} className="bg-white/10 hover:bg-white/20 rounded-full px-4 py-1.5">{n}</Link>)}</div><div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{genres.map(([n,c])=><Link key={n} href={`/genre/${slug(n)}`} className="h-[140px] rounded-lg p-4 font-bold text-2xl" style={{background:c}}>{n}</Link>)}</div></div>}
+import BrowseAll from "@/components/BrowseAll";
+
+export default function Genres() {
+  return <BrowseAll />;
+}
