@@ -19,7 +19,7 @@ function closeLinkedVideo(trackId: string) {
 }
 
 // One shared audio element powers the desktop and mobile players. Catalog
-// entries are populated asynchronously from Django, so track/source changes
+// entries are populated asynchronously from the platform catalog, so track/source changes
 // must also react to catalog refreshes, not only player state changes.
 export default function AudioEngine() {
   const player = usePlayer();
@@ -91,7 +91,7 @@ export default function AudioEngine() {
     demoFallback(currentSource).then((fallback) => {
       if (!fallback) {
         usePlayer.getState().set({ playing: false });
-        useUI.getState().notify("This song could not be loaded. Check the audio file and backend media URL.");
+        useUI.getState().notify("This song could not be loaded. Please try again later.");
         return;
       }
       element.src = fallback;

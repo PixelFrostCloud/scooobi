@@ -52,7 +52,7 @@ export default function MediaTab({song}:{song:Song}){
     {align.msg&&<p className={`text-sm mb-3 ${align.conf!==undefined&&align.conf<0.35?"text-amber-300":"text-muted"}`} role="status">{align.msg}{align.conf!==undefined&&` (match ${Math.round(align.conf*100)}%)`}</p>}
     <p className="text-sm font-bold mb-2">Offset: {song.offset>=0?"+":""}{song.offset.toFixed(2)}s</p>
     <div className="flex flex-wrap gap-2 mb-3">{[-1,-0.1,0.1,1].map(n=><button key={n} onClick={()=>set({offset:Math.round((song.offset+n)*100)/100,aligned:false})} className={btn+" !h-8 !px-3"}>{n>0?"+":""}{n}s</button>)}</div>
-    <label className="text-xs text-muted block mb-1">Exact offset (seconds)</label><input type="number" step="0.01" value={song.offset} onChange={e=>set({offset:parseFloat(e.target.value)||0,aligned:false})} className="bg-[#1f1f1f] border border-white/15 rounded-lg px-3 py-2 text-sm w-32"/>
+    <label className="text-xs text-muted block mb-1">Exact offset (seconds)</label><input type="number" step="0.01" value={song.offset} onChange={e=>set({offset:parseFloat(e.target.value)||0,aligned:false})} placeholder="e.g. 0.25" className="bg-[#1f1f1f] border border-white/15 rounded-lg px-3 py-2 text-sm w-32"/>
     <p className="text-xs text-muted mt-3">Audio {dur(song.duration)} • Video {dur(song.videoDuration)}{diff>2&&<span className="text-amber-300"> • Lengths differ by {diff.toFixed(1)}s (an intro or outro is fine if the offset is right)</span>}</p>
     <button onClick={()=>set({aligned:true})} disabled={song.aligned} className={btn+" mt-4"}>Confirm sync is correct</button></div>
     {au&&vu&&<SyncPreview audio={au} video={vu} offset={song.offset} duration={song.duration}/>}

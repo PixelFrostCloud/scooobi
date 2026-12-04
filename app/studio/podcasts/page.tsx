@@ -83,11 +83,11 @@ function ShowForm({show,onSave,saving,primary=false}:{show?:PodcastShow;onSave:(
  const [fileInputKey,setFileInputKey]=useState(0);
  const submit=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();void onSave({id:show?.id,title,description,category,language,explicit,cover}).then(saved=>{if(saved&&!show){setTitle("");setDescription("");setCategory("Music");setLanguage("English");setExplicit(false);setCover(undefined);setFileInputKey(value=>value+1)}})};
  return <form onSubmit={submit} className={`grid gap-4 sm:grid-cols-2 ${primary?"mt-5":"mt-4"}`}>
-  <label className="text-sm">Show title<input value={title} onChange={event=>setTitle(event.target.value)} required maxLength={120} className={inputClass}/></label>
+  <label className="text-sm">Show title<input value={title} onChange={event=>setTitle(event.target.value)} placeholder="e.g. The Daily Mix" required maxLength={120} className={inputClass}/></label>
   <label className="text-sm">Category<select value={category} onChange={event=>setCategory(event.target.value)} className={inputClass}>{categories.map(item=><option key={item}>{item}</option>)}</select></label>
-  <label className="text-sm">Language<input value={language} onChange={event=>setLanguage(event.target.value)} required maxLength={64} className={inputClass}/></label>
+  <label className="text-sm">Language<input value={language} onChange={event=>setLanguage(event.target.value)} placeholder="e.g. English" required maxLength={64} className={inputClass}/></label>
   <label className="text-sm">Square cover art<input key={fileInputKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>setCover(event.target.files?.[0])} className="mt-2 block w-full text-sm text-muted file:mr-3 file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-white"/></label>
-  <label className="text-sm sm:col-span-2">Show description<textarea value={description} onChange={event=>setDescription(event.target.value)} rows={4} maxLength={1200} required minLength={20} className={textClass}/><span className="mt-1 block text-xs text-muted">Tell listeners what the show is about. At least 20 characters.</span></label>
+  <label className="text-sm sm:col-span-2">Show description<textarea value={description} onChange={event=>setDescription(event.target.value)} placeholder="Introduce your show and what listeners can expect." rows={4} maxLength={1200} required minLength={20} className={textClass}/><span className="mt-1 block text-xs text-muted">Tell listeners what the show is about. At least 20 characters.</span></label>
   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={explicit} onChange={event=>setExplicit(event.target.checked)}/>This show contains explicit content</label>
   <div className="flex justify-end"><button disabled={saving} className={primary?btnPrimary:btn}>{saving?"Saving…":show?"Save show details":"Save show draft"}</button></div>
  </form>
@@ -109,11 +109,11 @@ function EpisodeForm({show,episode,onSave,onSubmit,saving}:{show:PodcastShow;epi
    {episode.reviewStatus!=="pending"&&episode.reviewStatus!=="approved"&&<button disabled={saving||show.reviewStatus!=="approved"} onClick={()=>void onSubmit(show.id,episode)} className={btnPrimary+" !h-9"}>{show.reviewStatus!=="approved"?"Waiting for show approval":saving?"Submitting…":"Submit for review"}</button>}
   </div>:<form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
    <div className="sm:col-span-2"><p className="mb-3 text-sm font-semibold">{episode?"Edit episode":"Add an episode"}</p></div>
-   <label className="text-sm">Episode title<input value={title} onChange={event=>setTitle(event.target.value)} required maxLength={120} className={inputClass}/></label>
-   <label className="text-sm">Length (minutes)<input type="number" min="0.1" max="1440" step="0.1" value={minutes} onChange={event=>setMinutes(event.target.value)} required className={inputClass}/></label>
+   <label className="text-sm">Episode title<input value={title} onChange={event=>setTitle(event.target.value)} placeholder="e.g. Episode 1: New Beginnings" required maxLength={120} className={inputClass}/></label>
+   <label className="text-sm">Length (minutes)<input type="number" min="0.1" max="1440" step="0.1" value={minutes} onChange={event=>setMinutes(event.target.value)} placeholder="e.g. 32" required className={inputClass}/></label>
    <label className="text-sm">Release date<input type="date" value={releaseDate} onChange={event=>setReleaseDate(event.target.value)} className={inputClass}/></label>
    <label className="text-sm">Audio file {episode?.audioId&&<span className="text-xs text-muted">(replace only if needed)</span>}<input type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/ogg,audio/opus" onChange={event=>setAudio(event.target.files?.[0])} className="mt-2 block w-full text-sm text-muted file:mr-3 file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-white" required={!episode?.audioId}/></label>
-   <label className="text-sm sm:col-span-2">Episode description<textarea value={description} onChange={event=>setDescription(event.target.value)} rows={3} maxLength={1200} required minLength={10} className={textClass}/></label>
+   <label className="text-sm sm:col-span-2">Episode description<textarea value={description} onChange={event=>setDescription(event.target.value)} placeholder="Summarize the main topics in this episode." rows={3} maxLength={1200} required minLength={10} className={textClass}/></label>
    <div className="flex justify-end gap-3 sm:col-span-2">{episode&&<button type="button" onClick={()=>setEditing(false)} className="text-sm text-muted">Cancel</button>}<button disabled={saving} className={btn}>{saving?"Saving…":episode?"Save episode":"Save episode draft"}</button></div>
   </form>}
  </section>

@@ -9,7 +9,7 @@ export default function CookieSettings({ onClose }: { onClose: () => void }) {
         <section>
           <h3 className="font-bold text-white">Essential cookies</h3>
           <p className="mt-1">
-            The Scooobi backend uses a session cookie for sign-in and a CSRF cookie to protect account actions.
+            Scooobi uses a session cookie for sign-in and a security cookie to protect account actions.
             Blocking them can prevent sign-in or protected features from working.
           </p>
         </section>
@@ -17,7 +17,7 @@ export default function CookieSettings({ onClose }: { onClose: () => void }) {
           <h3 className="font-bold text-white">Browser storage</h3>
           <p className="mt-1">
             Some settings and local app state are saved in your browser. Creator audio, video, and image files
-            associated with local studio drafts may remain in IndexedDB until removed or browser site data is
+            associated with local studio drafts may remain on your device until removed or browser site data is
             cleared. This local storage is separate from your account and synced information on Scooobi's servers.
           </p>
         </section>

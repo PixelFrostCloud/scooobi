@@ -20,7 +20,7 @@ export default function AdminAnalytics(){
  const accountTypes=[["Listeners",a.users.filter(user=>user.role==="listener").length],["Creator accounts",a.users.filter(user=>user.role==="artist").length]] as const;
  const accountStatus:[string,number][]=[["Active",a.users.filter(user=>user.status==="active").length],["Disabled",a.users.filter(user=>user.status!=="active").length]];
  const bar=(label:string,value:number,max:number,detail:string)=><div key={label} className="mb-3"><div className="flex justify-between gap-3 text-sm mb-1"><span>{label}</span><span className="text-muted">{detail}</span></div><div className="h-1.5 rounded bg-white/15"><div className="h-full rounded bg-accent" style={{width:`${max?value/max*100:0}%`}}/></div></div>;
- return <div><PageTitle title="Analytics" sub="Counts and stream totals calculated from current Django records."/>
+ return <div><PageTitle title="Analytics" sub="Counts and stream totals from current Scooobi activity."/>
   <div className={card+" grid grid-cols-2 md:grid-cols-6 divide-x divide-y md:divide-y-0 divide-white/10 mb-5"}>
    <Kpi label="Users" value={nf(a.users.length)}/><Kpi label="Artists" value={nf(a.artists.length)}/>
    <Kpi label="Songs" value={nf(a.songs.length)}/><Kpi label="Live songs" value={nf(liveSongs.length)}/>

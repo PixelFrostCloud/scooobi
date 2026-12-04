@@ -182,6 +182,7 @@ export default function RightsTab({ song }: { song: Song }) {
                         max={100}
                         step="0.01"
                         value={split.pct}
+                        placeholder="e.g. 50"
                         onChange={(event) => updateSplit(split.id, { pct: Math.max(0, Math.min(100, Number(event.target.value) || 0)) })}
                         aria-label={`Share percentage for rights holder ${index + 1}`}
                         className={input}
@@ -237,10 +238,10 @@ export default function RightsTab({ song }: { song: Song }) {
 
       <div>
         <h3 className="mb-3 font-bold">Ownership and rights</h3>
-        <Field label="Master recording owner (℗)"><input value={song.owner} onChange={(event) => set({ owner: event.target.value })} className={input}/></Field>
+        <Field label="Master recording owner (℗)"><input value={song.owner} onChange={(event) => set({ owner: event.target.value })} placeholder="e.g. SLB" className={input}/></Field>
         <Field label="Composition / publishing owner"><input value={song.pline} onChange={(event) => set({ pline: event.target.value })} placeholder="Writer(s) or publisher" className={input}/></Field>
         <Field label="License"><select value={song.license} onChange={(event) => set({ license: event.target.value })} className={input}>{LICENSES.map((license) => <option key={license}>{license}</option>)}</select></Field>
-        <Field label="ISRC"><div className="flex gap-2"><input value={song.isrc} onChange={(event) => set({ isrc: event.target.value.toUpperCase() })} className={input}/><button type="button" onClick={() => set({ isrc: isrcFor(Math.floor(Math.random() * 99999)) })} className={btn}>New</button></div></Field>
+        <Field label="ISRC"><div className="flex gap-2"><input value={song.isrc} onChange={(event) => set({ isrc: event.target.value.toUpperCase() })} placeholder="e.g. UGABC2600001" className={input}/><button type="button" onClick={() => set({ isrc: isrcFor(Math.floor(Math.random() * 99999)) })} className={btn}>New</button></div></Field>
         <Switch on={song.rightsConfirmed} onChange={(value) => set({ rightsConfirmed: value })} label="I own or control all rights to this recording and composition" desc="Required to publish. Uploading music you do not have rights to is not allowed."/>
       </div>
     </div>

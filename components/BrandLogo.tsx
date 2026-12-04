@@ -1,7 +1,7 @@
 export default function BrandLogo({ className = "" }: { className?: string }) {
   return (
     <img
-      src="/logo%20icon.png"
+      src="/logo%20icon%203.png"
       alt=""
       aria-hidden="true"
       width={48}

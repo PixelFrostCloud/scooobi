@@ -11,7 +11,7 @@ export default function Overview(){
  const pendingArtists=a.artists.filter(artist=>artist.status==="pending");
  const topArtists=[...a.artists].sort((x,y)=>y.streams-x.streams).slice(0,5);
  const recentSongs=[...a.songs].sort((x,y)=>y.submitted-x.submitted).slice(0,6);
- return <div><PageTitle title="Overview" sub="Current users, creators and catalog records from Django."/>
+ return <div><PageTitle title="Overview" sub="Current users, creators, and catalog activity."/>
   <div className={card+" grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 divide-x divide-y xl:divide-y-0 divide-white/10 mb-5"}>
    <Kpi label="Users" value={nf(a.users.length)}/>
    <Kpi label="Artists" value={nf(a.artists.length)} sub={`${pendingArtists.length} pending`}/>

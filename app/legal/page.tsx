@@ -130,7 +130,7 @@ const DOCS: Record<LegalKey, LegalDocument> = {
           "Creator information: artist name, biography, country, profile links, uploaded audio and video, artwork, release metadata, lyrics, credits, rights confirmations, and review status.",
           "Creator verification and payments: national ID document submitted for review, identity review notes, payout method and destination, payment references, amounts, and transaction status.",
           "Service and security information: session and request data needed for sign-in, CSRF protection, platform security, support, and reliable operation. The app also records service activity such as stream counts and creator performance metrics.",
-          "Browser data: app settings and other local state saved by your browser, plus temporary creator media drafts stored in browser IndexedDB where that workflow is used.",
+          "Browser data: app settings and other local state saved on your device, plus temporary creator media drafts saved in your browser where that workflow is used.",
         ],
       },
       {
@@ -157,7 +157,7 @@ const DOCS: Record<LegalKey, LegalDocument> = {
       {
         title: "4. Storage, retention, and security",
         paragraphs: [
-          "Account, catalog, playlist, activity, notification, creator, and transaction information may be stored on Scooobi's backend. Browser export and reset tools cover local browser data only; they do not export or erase server-side account records.",
+          "Account, catalog, playlist, activity, notification, creator, and transaction information may be stored securely by Scooobi. Browser export and reset tools cover local browser data only; they do not export or erase account records held by Scooobi.",
           "We retain information while it is needed to provide the Service and maintain your account, and for longer where needed for payment records, security, legal obligations, or disputes. Public content may remain visible until it is removed or its publication ends. The application deletes creator ID files when identity review is decided; system backups, if any, may follow separate provider retention cycles.",
           "We use access controls and other operational safeguards appropriate to the information handled. No online service can guarantee absolute security. Use a unique password and contact us promptly if you suspect unauthorized access.",
         ],
@@ -195,20 +195,20 @@ const DOCS: Record<LegalKey, LegalDocument> = {
   },
   Cookies: {
     intro:
-      "Scooobi uses a small number of essential cookies for account sessions and request security. The app also uses browser storage for selected settings and local state. Browser storage such as localStorage and IndexedDB is not a cookie, but is described here because it is stored on your device.",
+      "Scooobi uses a small number of essential cookies for account sessions and request security. The app also uses browser storage for selected settings and local state. Some information is saved in your browser rather than a cookie; it is described here because it remains on your device.",
     sections: [
       {
         title: "1. Essential cookies",
         paragraphs: [
-          "A session cookie helps the backend recognize your signed-in account and protect account-only actions. A CSRF cookie helps verify that state-changing requests were initiated by the app. These cookies support core operation and cannot be disabled in Scooobi without affecting sign-in or protected features.",
-          "The session duration is controlled by the server and sign-in choices. Signing out ends the active session.",
+          "A session cookie helps Scooobi recognize your signed-in account and protect account-only actions. A security cookie helps confirm that account changes were initiated through the app. These cookies support core operation and cannot be disabled in Scooobi without affecting sign-in or protected features.",
+          "The session duration depends on your sign-in choices. Signing out ends the active session.",
         ],
       },
       {
         title: "2. Browser storage",
         paragraphs: [
-          "Scooobi uses browser local storage for certain app settings, library and playback state, and to remember that this notice was acknowledged. Creator files associated with local studio drafts may be kept in IndexedDB until removed or browser site data is cleared. A feature may also sync data to the Scooobi backend.",
-          "The Account data tools can export or reset selected Scooobi browser data. They do not include or delete server-side account, synced library, creator, or transaction records. Clearing site data in your browser may remove local settings or drafts and may sign you out.",
+          "Scooobi uses browser local storage for certain app settings, library and playback state, and to remember that this notice was acknowledged. Creator files associated with local studio drafts may remain on your device until removed or browser site data is cleared. A feature may also sync data with Scooobi.",
+          "The Account data tools can export or reset selected Scooobi browser data. They do not include or delete account, synced library, creator, or transaction records held by Scooobi. Clearing site data in your browser may remove local settings or drafts and may sign you out.",
         ],
       },
       {

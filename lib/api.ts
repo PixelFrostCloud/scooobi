@@ -60,11 +60,11 @@ async function csrfToken() {
   try {
     response = await fetch(`${apiBase()}/auth/csrf/`, { credentials: "include" });
   } catch {
-    throw new ApiError("Can't reach the Scooobi backend. Start Django and try again.", 0);
+    throw new ApiError("Can't connect to Scooobi. Check your internet connection and try again.", 0);
   }
   if (!response.ok) throw new ApiError("Could not start a secure session with Scooobi.", response.status);
   const token = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("csrftoken="));
-  if (!token) throw new ApiError("The backend did not provide a CSRF token. Check the Django CORS settings.", response.status);
+  if (!token) throw new ApiError("A secure session could not be started. Refresh the page and try again.", response.status);
   return decodeURIComponent(token.slice("csrftoken=".length));
 }
 
@@ -79,7 +79,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers,
     });
   } catch {
-    throw new ApiError("Can't reach the Scooobi backend. Start Django and try again.", 0);
+    throw new ApiError("Can't connect to Scooobi. Check your internet connection and try again.", 0);
   }
 
   const payload = await response.json().catch(() => ({}));

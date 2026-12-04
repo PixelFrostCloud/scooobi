@@ -18,7 +18,7 @@ export default function LoginGate(){
   <div className="bg-[#121212] rounded-2xl w-full max-w-[1120px] grid md:grid-cols-2 overflow-hidden shadow-2xl">
    <section className="flex flex-col p-7 sm:p-10 md:p-12 min-h-[540px]">
     <Link href="/" aria-label="Scooobi home" className="inline-flex items-center gap-3 self-start">
-     <BrandLogo className="w-10 h-10"/><span className="text-3xl font-extrabold tracking-tight">Scooobi</span>
+     <BrandLogo className="w-10 h-10"/><img src="/logo%20icon%205.png" alt="" aria-hidden="true" className="h-9 w-auto object-contain"/>
     </Link>
     <div className="flex-1 flex flex-col justify-center py-12 md:py-10">
      <h1 className="text-4xl sm:text-5xl font-extrabold leading-[1.08] tracking-tight">Millions of songs.<br/>Free on Scooobi.</h1>
@@ -30,7 +30,7 @@ export default function LoginGate(){
     </div>
    </section>
    <div className="hidden md:flex min-h-[540px] bg-[#36b34a] overflow-hidden items-center justify-center" aria-label="Scooobi brand artwork">
-    <img src="/assets/images/scooobi-brand.jpeg" alt="Scooobi mascot and music symbols on a green background" className="w-full h-full min-h-[540px] object-contain"/>
+    <img src="/assets/images/scooobi-brand.jpg" alt="Scooobi mascot and music symbols on a green background" className="w-full h-full min-h-[540px] object-contain"/>
    </div>
   </div>
  </div>

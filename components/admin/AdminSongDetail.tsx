@@ -53,7 +53,7 @@ export default function AdminSongDetail({id,mode="song"}:{id:string;mode?:Mode})
  ]:[];
  return <div className="space-y-5"><Link href={back} className="text-sm text-muted underline">Back to {mode==="video"?"videos":mode==="lyrics"?"lyrics":"songs"}</Link>
   {loading?<p className="text-sm text-muted">Loading release…</p>:error&&!song?<p role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-4 text-sm text-red-300">{error}</p>:song&&<>
-   <header className="flex flex-wrap items-start gap-4"><div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-widest text-muted">Live Django record</p><h1 className="mt-1 text-3xl font-extrabold break-words">{song.title}</h1><p className="mt-2 text-sm text-muted">{song.artist} · {song.genre} · <span className="capitalize">{status}</span></p></div>
+   <header className="flex flex-wrap items-start gap-4"><div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-widest text-muted">Release details</p><h1 className="mt-1 text-3xl font-extrabold break-words">{song.title}</h1><p className="mt-2 text-sm text-muted">{song.artist} · {song.genre} · <span className="capitalize">{status}</span></p></div>
     <div className="flex flex-wrap gap-2">{actions.map(item=><button key={item.action} disabled={busy||!can(item.perm)||(item.action==="approve"&&(song.reviewIssues?.length??0)>0)} onClick={()=>void act(item.action)} className="rounded-full bg-white/10 hover:bg-white/20 px-4 h-10 text-sm font-bold disabled:opacity-40">{busy?"Saving…":item.label}</button>)}</div></header>
    {error&&<p role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{error}</p>}
    <SyncPreview key={song.id} song={song}/>

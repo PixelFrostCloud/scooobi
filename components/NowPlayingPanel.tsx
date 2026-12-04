@@ -38,8 +38,8 @@ export default function NowPlayingPanel(){
  return <aside className={`${inQueue?"w-[336px] p-0":rightView==="friends"?"w-[280px] p-0":"w-[280px] p-4"} bg-panel rounded-lg overflow-hidden shrink-0 hidden lg:flex flex-col min-h-0`}>
   <div className={`flex items-center justify-between shrink-0 bg-[#111] ${inQueue?"px-6 pt-5":rightView==="friends"?"mb-3 px-3 pt-3":"mb-4"}`}>
    {inQueue?<div className="flex gap-8" role="tablist" aria-label="Queue panel">
-    <button role="tab" aria-selected={rightView==="queue"} onClick={()=>set({rightView:"queue"})} className={`relative pb-4 text-lg font-bold ${rightView==="queue"?"text-white":"text-muted hover:text-white"}`}>Queue{rightView==="queue"&&<span className="absolute bottom-0 inset-x-0 h-[3px] bg-accent"/>}</button>
-    <button role="tab" aria-selected={rightView==="recent"} onClick={()=>set({rightView:"recent"})} className={`relative pb-4 text-lg font-bold ${rightView==="recent"?"text-white":"text-muted hover:text-white"}`}>Recently played{rightView==="recent"&&<span className="absolute bottom-0 inset-x-0 h-[3px] bg-accent"/>}</button>
+    <button role="tab" aria-selected={rightView==="queue"} onClick={()=>set({rightView:"queue"})} className={`relative pb-4 text-base font-bold ${rightView==="queue"?"text-white":"text-muted hover:text-white"}`}>Queue{rightView==="queue"&&<span className="absolute bottom-0 inset-x-0 h-[3px] bg-accent"/>}</button>
+    <button role="tab" aria-selected={rightView==="recent"} onClick={()=>set({rightView:"recent"})} className={`relative pb-4 text-base font-bold ${rightView==="recent"?"text-white":"text-muted hover:text-white"}`}>Recently played{rightView==="recent"&&<span className="absolute bottom-0 inset-x-0 h-[3px] bg-accent"/>}</button>
    </div>:<h2 className="font-bold truncate">{title}</h2>}
    <button aria-label="Close" title="Close" onClick={()=>set({rightOpen:false})} className="text-muted hover:text-white p-1"><X size={22}/></button>
   </div>

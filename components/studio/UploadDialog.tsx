@@ -18,7 +18,7 @@ export default function UploadDialog({onClose}:{onClose:()=>void}){
    if(!video&&!audio){patch(i,{state:"err",msg:"Not an audio or video file"});continue}
    try{const title=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Untitled song";
      await readProgress(f,p=>patch(i,{p:p*0.35}));const d=await probe(f,video?"video":"audio");patch(i,{p:.4});const result=await uploadStudioMedia({title:f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Untitled song",file:f,kind:video?"video":"audio",duration:d});
-     const remote=result.song;useStudio.setState(s=>({songs:[{...remote,duration:video?0:d,videoDuration:video?d:0,review:remote.review??"none"},...s.songs]}));const id=remote.id;patch(i,{p:1,state:"done",id});
+     const remote=result.song;const audioDuration=Number(remote.duration)||(!video?d:0);const videoDuration=Number(remote.videoDuration)||(video?d:0);useStudio.setState(s=>({songs:[{...remote,duration:audioDuration,videoDuration,review:remote.review??"none"},...s.songs]}));const id=remote.id;patch(i,{p:1,state:"done",id});
      if(video){try{const thumbnail=await extractVideoThumbnail(f);if(thumbnail){const coverResult=await attachStudioMedia(id,{file:thumbnail,kind:"cover"});useStudio.setState(s=>({songs:s.songs.map(x=>x.id===id?{...x,...coverResult.song}:x)}))}}catch(error){useUI.getState().notify(error instanceof Error?`Thumbnail upload failed: ${error.message}`:"Thumbnail upload failed.")}}
     if(files.length===1&&base===0){onClose();r.push("/studio/song/"+id)}}
     catch(err){patch(i,{state:"err",msg:err instanceof ApiError?err.message:"Upload failed. Check your connection and file format."})}}};

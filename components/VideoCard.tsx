@@ -59,7 +59,7 @@ export default function VideoCard({ v, row, carousel = false, listeners, scooobi
   }
 
   return (
-    <Link href={`/video/${v.id}`} className={`group block rounded-md p-2 sm:p-2.5 md:p-3 transition-colors hover:bg-[#1f1f1f] ${carousel ? "w-[128px] shrink-0 sm:w-[144px] md:w-[160px] lg:w-[176px] xl:w-[192px] 2xl:w-[208px]" : ""}`}>
+    <Link href={`/video/${v.id}`} className={carousel ? "group block shrink-0 rounded-md p-2 transition-colors hover:bg-[#1f1f1f] sm:p-2.5 md:w-[160px] md:p-3 lg:w-[176px] xl:w-[192px] 2xl:w-[208px] w-[128px] sm:w-[144px]" : "group block min-w-0 bg-transparent"}>
       <Thumbnail video={v} scooobiTag={scooobiTag} />
       <p className="mt-3 truncate font-bold">{v.title}</p>
       <p className="mt-1 truncate text-sm text-muted">{v.artist}</p>

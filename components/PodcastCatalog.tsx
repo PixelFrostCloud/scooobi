@@ -17,7 +17,7 @@ export default function PodcastCatalog(){
    {shows.map(show=><Link key={show.id} href={`/podcasts/${show.id}`} className="group flex gap-4 border-b border-white/10 py-5 transition-colors hover:bg-white/[0.03] md:gap-6 md:py-6">
     {show.coverId?<img src={getMediaUrl(show.coverId)} alt="" className="h-24 w-24 shrink-0 object-cover md:h-32 md:w-32"/>:<div className="grid h-24 w-24 shrink-0 place-items-center bg-[#202020] text-muted md:h-32 md:w-32"><Mic2 size={28}/></div>}
     <span className="flex min-w-0 flex-1 flex-col justify-center">
-     <span className="font-serif text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80">{show.category}{show.explicit?" · Explicit":""}</span>
+     <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80">{show.category}{show.explicit?" · Explicit":""}</span>
      <span className="mt-1 text-xl font-bold group-hover:underline md:text-2xl">{show.title}</span>
      <span className="mt-1 text-sm text-muted">{show.creatorName} · {show.episodes.length} {show.episodes.length===1?"episode":"episodes"}</span>
      <span className="mt-2 line-clamp-2 max-w-2xl text-sm leading-5 text-white/75">{show.description}</span>

@@ -11,7 +11,7 @@ export default function BrowseAll({ compact = false }: { compact?: boolean }) {
     return match?.cover||artist?.image||undefined;
   };
   return (
-    <div className={compact ? "space-y-7" : "px-4 py-6 md:px-8 md:py-8"}>
+    <div className={compact ? "mt-7" : "px-4 py-6 md:px-8 md:py-8"}>
       <section aria-labelledby="browse-genres">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>

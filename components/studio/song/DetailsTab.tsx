@@ -14,9 +14,9 @@ export default function DetailsTab({song}:{song:Song}){
   if(w<500||h<500){setMsg(`Cover is ${w}x${h}. Use at least 500x500 (3000x3000 recommended).`);return}
   try{const result=await attachStudioMedia(song.id,{file:f,kind:"cover"});useStudio.setState(s=>({songs:s.songs.map(x=>x.id===song.id?{...x,...result.song}:x)}));setMsg(w!==h?"Tip: square covers display best.":"")}catch(e){setMsg(e instanceof ApiError?e.message:"Cover upload failed.")}};
  return <div className="grid lg:grid-cols-[1fr_300px] gap-8"><div>
-  <Field label="Title (required)"><input value={song.title} onChange={e=>set({title:e.target.value})} maxLength={100} className={input}/></Field>
-  <Field label="Description" hint="Shown on the song page for listeners."><textarea rows={4} value={song.desc} onChange={e=>set({desc:e.target.value})} maxLength={1000} className={input+" resize-none"}/></Field>
-  <Field label="Song background" hint="The story behind the song: inspiration, recording notes, collaborators."><textarea rows={5} value={song.background} onChange={e=>set({background:e.target.value})} maxLength={3000} className={input+" resize-none"}/></Field>
+  <Field label="Title (required)"><input value={song.title} onChange={e=>set({title:e.target.value})} placeholder="e.g. Midnight Drive" maxLength={100} className={input}/></Field>
+  <Field label="Description" hint="Shown on the song page for listeners."><textarea rows={4} value={song.desc} onChange={e=>set({desc:e.target.value})} placeholder="Describe the song for listeners." maxLength={1000} className={input+" resize-none"}/></Field>
+  <Field label="Song background" hint="The story behind the song: inspiration, recording notes, collaborators."><textarea rows={5} value={song.background} onChange={e=>set({background:e.target.value})} placeholder="What inspired this song? Add recording notes or background." maxLength={3000} className={input+" resize-none"}/></Field>
   <div className="grid sm:grid-cols-2 gap-4"><Field label="Genre"><select value={song.genre} onChange={e=>set({genre:e.target.value})} className={input}>{GENRES.map(g=><option key={g}>{g}</option>)}</select></Field>
    <Field label="Language"><select value={song.language} onChange={e=>set({language:e.target.value})} className={input}>{LANGS.map(g=><option key={g}>{g}</option>)}</select></Field>
    <Field label="Release date"><input type="date" value={song.releaseDate} onChange={e=>set({releaseDate:e.target.value})} className={input}/></Field></div>

@@ -15,7 +15,7 @@ export default function Revenue(){
  const pendingPayouts=data?.payouts.filter(payout=>payout.status==="pending")??[];
  const pendingTotal=pendingPayouts.reduce((total,payout)=>total+payout.amount,0);
  const streamTotal=songs.reduce((total,song)=>total+song.streams,0);
- return <div><PageTitle title="Revenue" sub="Creator payments and payout requests recorded by Django."/>
+ return <div><PageTitle title="Revenue" sub="Creator payments and payout requests recorded on Scooobi."/>
   {error&&<p role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{error}</p>}
   <div className={card+" grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-white/10 mb-5"}>
    <Kpi label="Successful creator fees" value={data?money(successfulFees):"—"}/>

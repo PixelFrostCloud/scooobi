@@ -2,7 +2,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Play } from "lucide-react";
+import { Play, Search } from "lucide-react";
 import { tracks, genres, slug, type Track } from "@/lib/data";
 import { usePlayer } from "@/store/player";
 import { useLibrary } from "@/store/library";
@@ -24,8 +24,9 @@ function TopResult({title,type,href,color,image,round,onPlay}:{title:string;type
 }
 
 function Inner(){
- const q=(useSearchParams().get("q")??"").trim();const ql=q.toLowerCase();const [filter,setFilter]=useState("All");const [results,setResults]=useState<ListenerCatalogSearchResponse|null>(null);const [loading,setLoading]=useState(false);
+ const router=useRouter();const searchParams=useSearchParams();const q=(searchParams.get("q")??"").trim();const ql=q.toLowerCase();const [searchText,setSearchText]=useState(q);const [filter,setFilter]=useState("All");const [results,setResults]=useState<ListenerCatalogSearchResponse|null>(null);const [loading,setLoading]=useState(false);
  const {history,addHistory,clearHistory}=useLibrary();const mounted=useMounted();const user=useAuth(state=>state.user);const privateSession=useSettings(state=>state.privateSession);const notify=useUI(state=>state.notify);
+ useEffect(()=>setSearchText(q),[q]);
  const refreshSearches=useCallback(()=>void useLibrary.getState().refreshActivityRemote().catch(error=>notify(error instanceof Error?error.message:"Could not refresh recent searches.")),[notify]);
  useEffect(()=>{if(!q){setResults(null);return}let current=true;setLoading(true);void searchListenerCatalog(q).then(data=>{if(current)setResults(data)}).catch(error=>{if(current)notify(error instanceof Error?error.message:"Search could not reach the catalog.")}).finally(()=>{if(current)setLoading(false)});return()=>{current=false}},[q,notify]);
  useEffect(()=>{if(!q)return;addHistory(q);if(user&&!privateSession)void recordListenerSearch({query:q,kind:"query"}).then(result=>{if(result.recorded)refreshSearches()}).catch(error=>notify(error instanceof Error?error.message:"Could not save this recent search."))},[q,user,privateSession,addHistory,notify,refreshSearches]);
@@ -39,18 +40,24 @@ function Inner(){
   const playlists=results?.playlists??[];
   return{songs,artists,albums,playlists,genres:genres.filter(([name])=>name.toLowerCase().includes(ql))};
  },[results,ql]);
- if(!q)return <div className="pb-8">
-  {mounted&&history.length>0&&<section className="mx-4 mt-5 rounded-xl border border-white/10 bg-[#181818] p-4 md:mx-8"><div className="flex justify-between mb-3"><h2 className="font-extrabold">Recent searches</h2><button onClick={clearHistory} className="text-sm text-muted hover:text-white hover:underline">Clear</button></div><div className="no-sb flex gap-2 overflow-x-auto pb-1">{history.map(search=><Link key={search} href={`/search?q=${encodeURIComponent(search)}`} className="shrink-0 rounded-full bg-white/10 px-4 py-2 text-sm hover:bg-white/20">{search}</Link>)}</div></section>}
+ if(!q)return <div className="px-4 pb-8 sm:px-6">
+  <form onSubmit={e=>{e.preventDefault();const query=searchText.trim();if(query)router.push(`/search?q=${encodeURIComponent(query)}`)}} className="mt-4 flex h-12 items-center gap-3 rounded-full bg-[#242424] px-4 focus-within:ring-2 focus-within:ring-white xl:hidden">
+   <Search size={20} className="shrink-0 text-muted"/><input value={searchText} onChange={e=>setSearchText(e.target.value)} placeholder="What do you want to play?" aria-label="Search" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"/>
+  </form>
+  {mounted&&history.length>0&&<section aria-labelledby="recent-searches-heading" className="mt-5"><div className="mb-3 flex items-center justify-between"><h2 id="recent-searches-heading" className="font-extrabold">Recent searches</h2><button onClick={clearHistory} className="text-sm text-muted hover:text-white hover:underline">Clear</button></div><div className="no-sb flex gap-2 overflow-x-auto pb-1">{history.map(search=><Link key={search} href={`/search?q=${encodeURIComponent(search)}`} className="shrink-0 rounded-full bg-white/10 px-4 py-2 text-sm hover:bg-white/20">{search}</Link>)}</div></section>}
   <BrowseAll compact/></div>;
  const none=!catalog.songs.length&&!catalog.artists.length&&!catalog.albums.length&&!catalog.playlists.length&&!catalog.genres.length;
  const show=(kind:string)=>filter==="All"||filter===kind;
  const topArtist=catalog.artists[0];const topSong=catalog.songs[0];const topAlbum=catalog.albums[0];
  const top=topArtist?{title:topArtist.name,type:"Artist",href:"/artist/"+topArtist.routeId,color:topArtist.color,image:topArtist.imageId?getMediaUrl(topArtist.imageId):null,round:true}:topSong?{title:topSong.title,type:"Song",href:"/track/"+topSong.id,color:topSong.color,image:topSong.cover}:topAlbum?{title:topAlbum.name,type:"Album",href:"/album/"+topAlbum.routeId,color:topAlbum.color,image:topAlbum.imageId?getMediaUrl(topAlbum.imageId):null}:null;
- return <div className="p-6 space-y-8">
-  <div className="flex gap-2">{["All","Artists","Playlists","Songs","Albums"].map(kind=><button key={kind} onClick={()=>setFilter(kind)} className={`px-4 py-1.5 rounded-full text-sm ${filter===kind?"bg-white text-black":"bg-white/10 hover:bg-white/20"}`}>{kind}</button>)}</div>
+ return <div className="w-full min-w-0 max-w-full overflow-x-clip p-4 sm:p-6 space-y-8">
+  <form onSubmit={e=>{e.preventDefault();const query=searchText.trim();if(query)router.push(`/search?q=${encodeURIComponent(query)}`)}} className="flex h-12 items-center gap-3 rounded-full bg-[#242424] px-4 focus-within:ring-2 focus-within:ring-white xl:hidden">
+   <Search size={20} className="shrink-0 text-muted"/><input value={searchText} onChange={e=>setSearchText(e.target.value)} placeholder="What do you want to play?" aria-label="Search" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"/>
+  </form>
+  <div className="flex min-w-0 flex-wrap gap-2">{["All","Artists","Playlists","Songs","Albums"].map(kind=><button key={kind} onClick={()=>setFilter(kind)} className={`shrink-0 rounded-full px-4 py-1.5 text-sm ${filter===kind?"bg-white text-black":"bg-white/10 hover:bg-white/20"}`}>{kind}</button>)}</div>
   {loading&&<p className="text-sm text-muted">Searching the catalog…</p>}
   {!loading&&none&&<div className="text-center py-20"><h2 className="text-2xl font-bold">No results found for &quot;{q}&quot;</h2><p className="text-muted mt-2">Check your spelling, or try fewer or different keywords.</p></div>}
-  {filter==="All"&&top&&<div className="grid lg:grid-cols-[minmax(0,2fr)_3fr] gap-6"><section><h2 className="text-2xl font-bold mb-3">Top result</h2><TopResult {...top} onPlay={top.type==="Song"&&topSong?()=>{saveSongSelection(topSong.id,topSong.title);void playSong(topSong.id)}:undefined}/></section>{catalog.songs.length>0&&<section><h2 className="text-2xl font-bold mb-3">Songs</h2>{catalog.songs.slice(0,4).map((song,index)=><TrackRow key={song.id} t={song} i={index} onSelect={()=>saveSongSelection(song.id,song.title)} onPlay={()=>{saveSongSelection(song.id,song.title);void playSong(song.id)}}/>)}</section>}</div>}
+  {filter==="All"&&top&&<div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_3fr]"><section className="min-w-0"><h2 className="mb-3 text-2xl font-bold">Top result</h2><TopResult {...top} onPlay={top.type==="Song"&&topSong?()=>{saveSongSelection(topSong.id,topSong.title);void playSong(topSong.id)}:undefined}/></section>{catalog.songs.length>0&&<section className="min-w-0"><h2 className="mb-3 text-2xl font-bold">Songs</h2>{catalog.songs.slice(0,4).map((song,index)=><TrackRow key={song.id} t={song} i={index} onSelect={()=>saveSongSelection(song.id,song.title)} onPlay={()=>{saveSongSelection(song.id,song.title);void playSong(song.id)}}/>)}</section>}</div>}
   {show("Songs")&&catalog.songs.length>0&&<section><h2 className="text-2xl font-bold mb-2">Songs</h2>{catalog.songs.map((song,index)=><TrackRow key={song.id} t={song} i={index} onSelect={()=>saveSongSelection(song.id,song.title)} onPlay={()=>{saveSongSelection(song.id,song.title);void playSong(song.id)}}/>)}</section>}
   {show("Artists")&&catalog.artists.length>0&&<section><h2 className="text-2xl font-bold mb-3">Artists</h2><div className="flex gap-2 flex-wrap">{catalog.artists.map(artist=><Link key={artist.id} href={`/artist/${artist.routeId}`} onClick={()=>saveArtistSelection(artist.id,artist.name)} className="group w-[170px] rounded-md p-3 transition-colors hover:bg-[#1f1f1f]"><ImagePlaceholder src={artist.imageId?getMediaUrl(artist.imageId):undefined} color={artist.color} className="w-full" rounded="rounded-full"/><p className="mt-3 truncate font-bold">{artist.name}</p><p className="mt-1 text-sm text-muted">Artist</p></Link>)}</div></section>}
   {show("Albums")&&catalog.albums.length>0&&<section><h2 className="text-2xl font-bold mb-3">Albums</h2><div className="flex gap-2 flex-wrap">{catalog.albums.map(album=><Link key={album.id} href={`/album/${album.routeId}`} className="group w-[170px] rounded-md p-3 transition-colors hover:bg-[#1f1f1f]"><ImagePlaceholder src={album.imageId?getMediaUrl(album.imageId):undefined} color={album.color} className="w-full"/><p className="mt-3 truncate font-bold">{album.name}</p><p className="mt-1 truncate text-sm text-muted">{album.artist}</p></Link>)}</div></section>}

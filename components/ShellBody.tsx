@@ -3,12 +3,10 @@ import { useRef } from "react";
 import { usePlayer } from "@/store/player";
 import LibrarySidebar from "./LibrarySidebar";
 import NowPlayingPanel from "./NowPlayingPanel";
-import { Fragment } from "react";
-import { useCatalog } from "@/store/catalog";
 // Layout row: Your Library | drag handle | main content | right panel.
 // Dragging the handle resizes the library; far left collapses it, far right expands it over the main content.
 export default function ShellBody({children}:{children:React.ReactNode}){
- const {libExpanded,set}=usePlayer();const ver=useCatalog(s=>s.ver);const drag=useRef(false);
+ const {libExpanded,set}=usePlayer();const drag=useRef(false);
  const apply=(x:number)=>{const w=x-8;
   if(w<160){if(!usePlayer.getState().libCollapsed)set({libCollapsed:true})}
   else if(w>640)set({libExpanded:true,libCollapsed:false})
@@ -24,5 +22,5 @@ export default function ShellBody({children}:{children:React.ReactNode}){
   <div className="hidden lg:flex" style={libExpanded?{flex:1,minWidth:0}:undefined}><LibrarySidebar/></div>
   {!libExpanded&&<div role="separator" aria-orientation="vertical" aria-label="Resize Your Library" tabIndex={0} onPointerDown={start} onKeyDown={key} className="hidden lg:block w-2 shrink-0 cursor-col-resize group relative outline-none"><span className="absolute inset-y-2 left-1/2 w-[3px] -translate-x-1/2 rounded bg-transparent group-hover:bg-white/25 group-focus-visible:bg-white/40"/></div>}
   <div className={`flex gap-2 min-h-0 min-w-0 ${libExpanded?"max-lg:flex-1 lg:flex-none":"flex-1"}`}>
-   <main id="main" tabIndex={-1} className={`scroll flex-1 min-w-0 overflow-y-auto rounded-lg bg-panel ${libExpanded?"lg:hidden":""}`}><Fragment key={ver}>{children}</Fragment></main>
+   <main id="main" tabIndex={-1} className={`scroll flex-1 min-w-0 overflow-y-auto rounded-lg bg-panel ${libExpanded?"lg:hidden":""}`}>{children}</main>
    <NowPlayingPanel/></div></div>}

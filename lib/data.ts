@@ -37,7 +37,7 @@ export const isCatalogVideoId=(id:string)=>/^(?:bv|uv)_[0-9a-f-]{36}$/i.test(id)
 // Set `src` to a file in /public/assets/video (e.g. "/assets/video/golden-hour.mp4") to enable playback.
 export const videos:Video[]=[
  ["Golden Hour","Nova Reyes",14],["Night Drive","Kilo Verde",16],["Slow Tide","Mara Quinn",18],["Static Bloom","Orbit Club",20],["Afterglow","Juno Park",15],["Behind the Scenes: Signal","Orbit Club",24]
-].map((v,i)=>({id:"v"+i,title:v[0] as string,artist:v[1] as string,duration:v[2] as number,color:C[(i+2)%C.length],src:`/assets/video/v${i}.mp4`,poster:`/assets/video/v${i}.jpg`,desc:`Official video for "${v[0]}" by ${v[1]}. Demo clip generated for this prototype; replace the files in public/assets/video with your own.`}));
+].map((v,i)=>({id:"v"+i,title:v[0] as string,artist:v[1] as string,duration:v[2] as number,color:C[(i+2)%C.length],src:`/assets/video/v${i}.mp4`,poster:`/assets/video/v${i}.jpg`,desc:`Official video for "${v[0]}" by ${v[1]}. Video preview for this release.`}));
 export type Show={id:string;title:string;by:string;color:string;desc:string;items:string[];audio?:string[]};
 // Demo: songs and videos with the same title are linked, so Audio | Video switching works out of the box.
 // The song plays the video file's soundtrack. Replace with your own audio files.

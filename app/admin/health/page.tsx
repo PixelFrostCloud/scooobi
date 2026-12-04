@@ -18,14 +18,14 @@ export default function Health(){
   setLoading(false);
  },[]);
  useEffect(()=>{void check()},[check]);
- return <div><PageTitle title="System health" sub="Live API and admin-session checks; metrics not exposed by the backend are not estimated." right={<button disabled={loading} onClick={()=>void check()} className={btnPrimary}>{loading?"Checking…":"Run checks"}</button>}/>
+ return <div><PageTitle title="System health" sub="Live service and admin-session checks; unavailable metrics are not estimated." right={<button disabled={loading} onClick={()=>void check()} className={btnPrimary}>{loading?"Checking…":"Run checks"}</button>}/>
   {error&&<p role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{error}</p>}
   {maintenance&&<p className="mb-4 rounded-lg bg-amber-400/15 px-4 py-3 text-sm text-amber-300">Maintenance mode is ON. Listeners see a maintenance banner.</p>}
   <div className={card+" grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-white/10 mb-5"}>
-   <Kpi label="API status" value={apiStatus}/><Kpi label="Admin session" value={adminStatus}/>
+   <Kpi label="Service status" value={apiStatus}/><Kpi label="Admin session" value={adminStatus}/>
    <Kpi label="Users loaded" value={String(users)}/><Kpi label="Artists loaded" value={String(artists)}/>
    <Kpi label="Songs loaded" value={String(songs)}/><Kpi label="Videos loaded" value={String(videos)}/>
   </div>
-  <section className={card+" p-5"}><h2 className="font-bold mb-2">Operational metrics</h2><p className="text-sm text-muted">CPU, memory, queue depth, latency, uptime, incidents, and service-region checks are not currently exposed by the backend.</p></section>
+  <section className={card+" p-5"}><h2 className="font-bold mb-2">Operational metrics</h2><p className="text-sm text-muted">CPU, memory, queue depth, latency, uptime, incident, and service-region details are not currently available.</p></section>
  </div>
 }

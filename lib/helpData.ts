@@ -23,7 +23,7 @@ export const HELP:{id:string;title:string;qa:[string,string][]}[]=[
   ["Was I charged for a payment?","Only completed payments are recorded as purchases. Review Account or Payment history for transaction status."]
  ]},
  {id:"privacy",title:"Safety and privacy",qa:[
-  ["Where is my account data stored?","Account information is stored by the Scooobi backend. Browser preferences and some local app state are stored on your device."],
+  ["Where is my account data stored?","Scooobi securely stores your account information. Browser preferences and some app settings stay on your device."],
   ["How do I make listening private?","Open Settings, go to Privacy and enable private listening. Private sessions are excluded from activity and recommendations."],
   ["How do I report inappropriate content?","Use the reporting option on the affected song, artist, playlist or profile and provide a clear reason."],
   ["How do I control notifications?","Open Notifications or Account Settings to manage release alerts, recommendations and email preferences."]

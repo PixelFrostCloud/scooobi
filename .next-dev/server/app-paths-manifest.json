@@ -1,4 +1,8 @@
 {
-  "/help/page": "app/help/page.js",
-  "/page": "app/page.js"
+  "/page": "app/page.js",
+  "/login/page": "app/login/page.js",
+  "/notifications/page": "app/notifications/page.js",
+  "/lyrics/page": "app/lyrics/page.js",
+  "/admin/[entity]/page": "app/admin/[entity]/page.js",
+  "/admin/[entity]/[id]/page": "app/admin/[entity]/[id]/page.js"
 }

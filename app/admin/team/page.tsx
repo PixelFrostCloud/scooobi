@@ -52,7 +52,7 @@ export default function Team(){
  };
  const roleIds=Object.keys(ROLES) as RoleId[];
  return <div>
-  <PageTitle title="Team & roles" sub="Admin access is assigned to existing Django accounts and enforced by the API." right={<button disabled={!canManage||eligible.length===0} onClick={()=>setInv(true)} className={btnPrimary}>Grant admin access</button>}/>
+  <PageTitle title="Team & roles" sub="Admin access is assigned to existing accounts. Permissions are checked for every protected action." right={<button disabled={!canManage||eligible.length===0} onClick={()=>setInv(true)} className={btnPrimary}>Grant admin access</button>}/>
   <Tabs tabs={["Admins","Roles & permissions"]} value={tab} onChange={setTab}/>
   {error&&<p role="alert" className="my-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{error}</p>}
   {tab==="Admins"&&<div className={card+" mt-4 overflow-x-auto"}>
@@ -70,7 +70,7 @@ export default function Team(){
   {tab==="Roles & permissions"&&<div className={card+" mt-4 overflow-x-auto"}><table className="w-full text-sm min-w-[640px]"><thead className="text-xs text-muted"><tr className="text-left border-b border-white/10"><th className="p-3">Permission</th>{roleIds.map(role=><th key={role} className="text-center">{ROLES[role].label}</th>)}</tr></thead><tbody>{PERMS.map(([permission,description])=><tr key={permission} className="border-b border-white/5"><td className="p-3"><span className="block">{description}</span><span className="text-xs text-muted font-mono">{permission}</span></td>{roleIds.map(role=><td key={role} className="text-center">{ROLES[role].perms.includes("*")||ROLES[role].perms.includes(permission)?<Check size={16} className="inline text-accent"/>:<span className="text-white/20">–</span>}</td>)}</tr>)}</tbody></table></div>}
   {!canManage&&<p className="text-xs text-muted mt-4">Only the configured superadmin can grant, change, or revoke admin access.</p>}
   <p className="text-xs text-muted mt-4">Admin access can only be granted to an existing active account. The selected role is checked on every protected API request.</p>
-  {inv&&<Modal title="Grant admin access" onClose={()=>setInv(false)}><div className="space-y-4">
+  {inv&&<Modal title="Grant admin access" onClose={()=>setInv(false)} closeOnBackdrop={false}><div className="space-y-4">
    <label className="block text-sm">Account<select value={selectedId} onChange={e=>setSelectedId(e.target.value)} className="mt-1 w-full bg-[#1f1f1f] rounded-lg px-3 h-10">{eligible.map(member=><option key={member.id} value={member.id}>{member.display_name} · {member.email}</option>)}</select></label>
    <label className="block text-sm">Role<select value={selectedRole} onChange={e=>setSelectedRole(e.target.value as AssignableRole)} className="mt-1 w-full bg-[#1f1f1f] rounded-lg px-3 h-10">{assignableRoles.map(role=><option key={role} value={role}>{ROLES[role].label}</option>)}</select></label>
    <div className="flex justify-end gap-3"><button onClick={()=>setInv(false)} className="rounded-full bg-white/10 px-4 h-10 text-sm font-bold">Cancel</button><button disabled={!selectedId||!!busyId} onClick={()=>void grant()} className={btnPrimary}>{busyId?"Saving…":"Grant access"}</button></div>

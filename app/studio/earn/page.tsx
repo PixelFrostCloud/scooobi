@@ -142,7 +142,7 @@ export default function Earn() {
         sub={`Scooobi currently estimates each counted stream at ${ugx(backend.rate || RATE())}.`}
         right={<button type="button" onClick={() => { setOpen(true); setErr(""); }} className={btnPrimary}>Request payout</button>}
       />
-      {pageError && <p role="alert" className="mb-4 text-sm text-amber-300">{pageError} Earnings may be outdated until the backend reconnects.</p>}
+      {pageError && <p role="alert" className="mb-4 text-sm text-amber-300">{pageError} Earnings may be outdated until your connection is restored.</p>}
       <Tabs tabs={["Overview", "Per song", "Invitations", "Payouts"]} value={tab} onChange={setTab}/>
 
       {tab === "Overview" && (
@@ -255,7 +255,7 @@ export default function Earn() {
       {open && (
         <Modal title="Request payout" onClose={() => setOpen(false)}>
           <p className="mb-3 text-sm text-muted">Available: <b className="text-white">{ugx(balance)}</b> · To your payout number: {profile.payout || "not set"}</p>
-          <input inputMode="numeric" value={amt} onChange={(event) => setAmt(event.target.value)} placeholder="Amount in UGX" aria-label="Amount" className={input}/>
+          <input inputMode="numeric" value={amt} onChange={(event) => setAmt(event.target.value)} placeholder="e.g. 25000" aria-label="Amount in UGX" className={input}/>
           {err && <p role="alert" className="mt-2 text-sm text-red-400">{err}</p>}
           <p className="mt-2 text-xs text-muted">Transfers are reviewed and sent manually. A request does not trigger an automatic transfer.</p>
           <div className="mt-6 flex justify-end gap-3">

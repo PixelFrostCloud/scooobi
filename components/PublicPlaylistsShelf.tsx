@@ -27,7 +27,9 @@ export default function PublicPlaylistsShelf() {
     return {
       id: playlist.id,
       title: playlist.name,
-      sub: `${playlist.ownerName ?? "Scooobi listener"} · ${ids.length} songs`,
+      sub: ids.length
+        ? `${playlist.ownerName ?? "Scooobi listener"} · ${ids.length} songs`
+        : playlist.ownerName ?? "Scooobi listener",
       href: `/playlist/${playlist.id}`,
       color: playlist.color,
       kind: "playlist" as const,
