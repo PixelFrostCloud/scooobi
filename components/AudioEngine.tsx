@@ -11,6 +11,7 @@ import { usePlayer } from "@/store/player";
 import { useProgress } from "@/store/progress";
 import { useSettings } from "@/store/settings";
 import { useUI } from "@/store/ui";
+import { useAd } from "@/store/ad";
 
 function closeLinkedVideo(trackId: string) {
   const videoState = useVideo.getState();
@@ -136,16 +137,25 @@ export default function AudioEngine() {
         if (!element) return;
         const state = usePlayer.getState();
         const endedTrack = state.current;
+        const resume = () => {
+          const current = usePlayer.getState();
+          if (current.repeat) {
+            element.currentTime = 0;
+            element.play().catch(() => usePlayer.getState().set({ playing: false }));
+          } else if (useSettings.getState().autoplay || current.queue.length) {
+            current.next();
+            const nextState = usePlayer.getState();
+            if (nextState.current === endedTrack && !nextState.playing) closeLinkedVideo(endedTrack);
+          } else {
+            current.set({ playing: false });
+            closeLinkedVideo(endedTrack);
+          }
+        };
         if (state.repeat) {
           element.currentTime = 0;
           element.play().catch(() => usePlayer.getState().set({ playing: false }));
-        } else if (useSettings.getState().autoplay || state.queue.length) {
-          state.next();
-          const nextState = usePlayer.getState();
-          if (nextState.current === endedTrack && !nextState.playing) closeLinkedVideo(endedTrack);
         } else {
-          state.set({ playing: false });
-          closeLinkedVideo(endedTrack);
+          useAd.getState().request(resume);
         }
       }}
     />

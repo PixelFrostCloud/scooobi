@@ -63,213 +63,6 @@ type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
   type __Unused = __Check
 }
 
-// Validate ../../app/admin/[entity]/[id]/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/[entity]/[id]">> = Specific
-  const handler = {} as typeof import("../../app/admin/[entity]/[id]/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/[entity]/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/[entity]">> = Specific
-  const handler = {} as typeof import("../../app/admin/[entity]/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/activity-log/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/activity-log">> = Specific
-  const handler = {} as typeof import("../../app/admin/activity-log/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/analytics/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/analytics">> = Specific
-  const handler = {} as typeof import("../../app/admin/analytics/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/approvals/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/approvals">> = Specific
-  const handler = {} as typeof import("../../app/admin/approvals/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/artist-fees/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/artist-fees">> = Specific
-  const handler = {} as typeof import("../../app/admin/artist-fees/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/controls/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/controls">> = Specific
-  const handler = {} as typeof import("../../app/admin/controls/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/health/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/health">> = Specific
-  const handler = {} as typeof import("../../app/admin/health/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/library/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/library">> = Specific
-  const handler = {} as typeof import("../../app/admin/library/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/login/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/login">> = Specific
-  const handler = {} as typeof import("../../app/admin/login/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/lyrics/[id]/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/lyrics/[id]">> = Specific
-  const handler = {} as typeof import("../../app/admin/lyrics/[id]/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin">> = Specific
-  const handler = {} as typeof import("../../app/admin/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/payouts/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/payouts">> = Specific
-  const handler = {} as typeof import("../../app/admin/payouts/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/playlists/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/playlists">> = Specific
-  const handler = {} as typeof import("../../app/admin/playlists/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/podcasts/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/podcasts">> = Specific
-  const handler = {} as typeof import("../../app/admin/podcasts/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/recommendations/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/recommendations">> = Specific
-  const handler = {} as typeof import("../../app/admin/recommendations/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/revenue/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/revenue">> = Specific
-  const handler = {} as typeof import("../../app/admin/revenue/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/songs/[id]/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/songs/[id]">> = Specific
-  const handler = {} as typeof import("../../app/admin/songs/[id]/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/songs/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/songs">> = Specific
-  const handler = {} as typeof import("../../app/admin/songs/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/team/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/team">> = Specific
-  const handler = {} as typeof import("../../app/admin/team/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/users/[id]/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/users/[id]">> = Specific
-  const handler = {} as typeof import("../../app/admin/users/[id]/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/users/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/users">> = Specific
-  const handler = {} as typeof import("../../app/admin/users/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/admin/videos/[id]/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/admin/videos/[id]">> = Specific
-  const handler = {} as typeof import("../../app/admin/videos/[id]/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
 // Validate ../../app/album/[id]/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/album/[id]">> = Specific
@@ -436,6 +229,213 @@ type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
 {
   type __IsExpected<Specific extends AppPageConfig<"/home">> = Specific
   const handler = {} as typeof import("../../app/home/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/[entity]/[id]/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/[entity]/[id]">> = Specific
+  const handler = {} as typeof import("../../app/hub/[entity]/[id]/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/[entity]/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/[entity]">> = Specific
+  const handler = {} as typeof import("../../app/hub/[entity]/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/activity-log/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/activity-log">> = Specific
+  const handler = {} as typeof import("../../app/hub/activity-log/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/analytics/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/analytics">> = Specific
+  const handler = {} as typeof import("../../app/hub/analytics/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/approvals/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/approvals">> = Specific
+  const handler = {} as typeof import("../../app/hub/approvals/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/artist-fees/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/artist-fees">> = Specific
+  const handler = {} as typeof import("../../app/hub/artist-fees/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/controls/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/controls">> = Specific
+  const handler = {} as typeof import("../../app/hub/controls/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/health/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/health">> = Specific
+  const handler = {} as typeof import("../../app/hub/health/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/library/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/library">> = Specific
+  const handler = {} as typeof import("../../app/hub/library/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/login/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/login">> = Specific
+  const handler = {} as typeof import("../../app/hub/login/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/lyrics/[id]/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/lyrics/[id]">> = Specific
+  const handler = {} as typeof import("../../app/hub/lyrics/[id]/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub">> = Specific
+  const handler = {} as typeof import("../../app/hub/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/payouts/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/payouts">> = Specific
+  const handler = {} as typeof import("../../app/hub/payouts/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/playlists/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/playlists">> = Specific
+  const handler = {} as typeof import("../../app/hub/playlists/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/podcasts/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/podcasts">> = Specific
+  const handler = {} as typeof import("../../app/hub/podcasts/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/recommendations/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/recommendations">> = Specific
+  const handler = {} as typeof import("../../app/hub/recommendations/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/revenue/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/revenue">> = Specific
+  const handler = {} as typeof import("../../app/hub/revenue/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/songs/[id]/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/songs/[id]">> = Specific
+  const handler = {} as typeof import("../../app/hub/songs/[id]/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/songs/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/songs">> = Specific
+  const handler = {} as typeof import("../../app/hub/songs/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/team/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/team">> = Specific
+  const handler = {} as typeof import("../../app/hub/team/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/users/[id]/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/users/[id]">> = Specific
+  const handler = {} as typeof import("../../app/hub/users/[id]/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/users/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/users">> = Specific
+  const handler = {} as typeof import("../../app/hub/users/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/hub/videos/[id]/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/hub/videos/[id]">> = Specific
+  const handler = {} as typeof import("../../app/hub/videos/[id]/page.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check
@@ -774,6 +774,15 @@ type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
   type __Unused = __Check
 }
 
+// Validate ../../app/studio/label/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/studio/label">> = Specific
+  const handler = {} as typeof import("../../app/studio/label/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/studio/lyrics/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/studio/lyrics">> = Specific
@@ -897,10 +906,10 @@ type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
 
 
 
-// Validate ../../app/admin/layout.tsx
+// Validate ../../app/hub/layout.tsx
 {
-  type __IsExpected<Specific extends LayoutConfig<"/admin">> = Specific
-  const handler = {} as typeof import("../../app/admin/layout.js")
+  type __IsExpected<Specific extends LayoutConfig<"/hub">> = Specific
+  const handler = {} as typeof import("../../app/hub/layout.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

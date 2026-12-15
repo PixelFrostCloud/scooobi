@@ -11,16 +11,16 @@ export const ROLES:Record<RoleId,{label:string;desc:string;perms:string[]}>={
 export const canRole=(role:RoleId|undefined,perm:string)=>!!role&&(ROLES[role]?.perms.includes("*")||ROLES[role]?.perms.includes(perm)===true);
 export function adminPermissionForPath(path:string):string|null{
  const route=path.split("?")[0];
- if(route==="/admin"||route==="/admin/login")return null;
+ if(route==="/hub"||route==="/hub/login")return null;
  const sections:[string,string][]=[
-  ["/admin/users","users.write"],["/admin/artists","artists.write"],
-  ["/admin/approvals","approvals.write"],["/admin/moderation","moderation.write"],
-  ["/admin/payouts","payouts.write"],["/admin/packages","finance.write"],["/admin/artist-fees","finance.write"],
-  ["/admin/analytics","finance.write"],["/admin/revenue","finance.write"],
-  ["/admin/banners","comms.write"],["/admin/announcements","comms.write"],["/admin/notifications","comms.write"],
-  ["/admin/controls","controls.write"],["/admin/health","controls.write"],["/admin/team","team.write"],["/admin/activity-log","team.write"],
-  ["/admin/songs","content.write"],["/admin/videos","content.write"],["/admin/lyrics","content.write"],["/admin/podcasts","approvals.write"],
-  ["/admin/playlists","content.write"],["/admin/library","content.write"],["/admin/recommendations","content.write"],
+  ["/hub/users","users.write"],["/hub/artists","artists.write"],
+  ["/hub/approvals","approvals.write"],["/hub/moderation","moderation.write"],
+  ["/hub/payouts","payouts.write"],["/hub/packages","finance.write"],["/hub/artist-fees","finance.write"],
+  ["/hub/analytics","finance.write"],["/hub/revenue","finance.write"],
+  ["/hub/banners","comms.write"],["/hub/announcements","comms.write"],["/hub/ads","comms.write"],["/hub/notifications","comms.write"],
+  ["/hub/controls","controls.write"],["/hub/health","controls.write"],["/hub/team","team.write"],["/hub/activity-log","team.write"],
+  ["/hub/songs","content.write"],["/hub/videos","content.write"],["/hub/lyrics","content.write"],["/hub/podcasts","approvals.write"],
+  ["/hub/playlists","content.write"],["/hub/library","content.write"],["/hub/recommendations","content.write"],
  ];
  return sections.find(([prefix])=>route===prefix||route.startsWith(`${prefix}/`))?.[1]??null;
 }

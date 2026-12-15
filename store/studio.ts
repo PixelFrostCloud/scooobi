@@ -8,7 +8,7 @@ import { useAdmin } from "./admin";
 import { deleteStudioAlbum, deleteStudioSong, saveStudioAlbum, submitStudioSong, updateStudioProfile, updateStudioSong } from "@/lib/api";
 import { useUI } from "./ui";
 export const RATE_UGX=4;            // demo earnings per counted stream
-export const ARTIST_FEE_UGX=50000;  // one-time artist registration fee (demo, not charged)
+export const ARTIST_FEE_UGX=30000;  // one-time artist registration fee (demo, not charged)
 export const MIN_PAYOUT_UGX=20000;
 export const RATE=()=>useAdmin.getState().config.streamRate;
 export const FEE=()=>useAdmin.getState().config.artistFee;
@@ -23,14 +23,14 @@ const today=()=>new Date().toISOString().slice(0,10);
 const empty=():Bucket=>({streams:0,watchSec:0,shares:0,likes:0,earnedUgx:0});
 function upd(stats:Stats,id:string,day:string,f:(b:Bucket)=>Bucket):Stats{const d={...(stats[id]??{})};d[day]=f(d[day]??empty());return {...stats,[id]:d}}
 const rnd=(a:number,b:number)=>Math.floor(a+Math.random()*(b-a+1));
-export const defaultProfile:Profile={active:false,artistName:"",bio:"",country:"Uganda",payout:"",feePaidAt:null,verified:false,avatarId:null,bannerId:null,links:{instagram:"",x:"",youtube:"",website:""},defaults:{visibility:"private",license:"All rights reserved",explicit:false,genre:"Afrobeats",language:"English"},radioOn:true,radioTitle:"",radioDesc:""};
+export const defaultProfile:Profile={active:false,artistName:"",bio:"",country:"Uganda",fullName:"",contactEmail:"",phone:"",address:"",city:"",postalCode:"",taxId:"",payout:"",feePaidAt:null,verified:false,avatarId:null,bannerId:null,links:{instagram:"",x:"",youtube:"",website:""},defaults:{visibility:"private",license:"All rights reserved",explicit:false,genre:"Afrobeats",language:"English"},radioOn:true,radioTitle:"",radioDesc:""};
 type S={profile:Profile;songs:Song[];albums:Album[];stats:Stats;events:{t:number;s:string;k:"stream"|"share"}[];comments:Comment[];withdrawals:Withdrawal[];team:Member[];notes:{id:string;t:number;text:string;read:boolean}[];feedback:{id:string;t:number;text:string}[];counter:number;
  become:(name:string)=>void;setProfile:(p:Partial<Profile>)=>void;saveProfileNow:()=>Promise<void>;addSong:(p?:Partial<Song>)=>string;updateSong:(id:string,p:Partial<Song>)=>void;deleteSong:(id:string)=>void;
  addAlbum:(p?:Partial<Album>)=>string;updateAlbum:(id:string,p:Partial<Album>)=>void;saveAlbumNow:(id:string,p:Partial<Album>)=>Promise<void>;deleteAlbum:(id:string)=>void;
  publish:(id:string,v:"public"|"scheduled")=>"live"|"pending";recordStream:(id:string)=>void;addWatch:(id:string,sec:number,medium:"audio"|"video")=>void;recordShare:(id:string)=>void;recordLike:(id:string,on:boolean)=>void;simulate:()=>void;
  withdraw:(amount:number)=>void;addNote:(text:string)=>void;readNotes:()=>void;replyComment:(id:string,text:string)=>void;patchComment:(id:string,p:Partial<Comment>)=>void;
  addMember:(email:string,role:Member["role"])=>void;removeMember:(id:string)=>void;sendFeedback:(text:string)=>void;resetStudio:()=>void};
-const profileUpdatePayload=(profile:Profile)=>({artistName:profile.artistName,bio:profile.bio,country:profile.country,payout:profile.payout,instagram:profile.links.instagram,x:profile.links.x,youtube:profile.links.youtube,website:profile.links.website,radioOn:profile.radioOn,radioTitle:profile.radioTitle,radioDesc:profile.radioDesc});
+const profileUpdatePayload=(profile:Profile)=>({artistName:profile.artistName,bio:profile.bio,country:profile.country,fullName:profile.fullName,contactEmail:profile.contactEmail,phone:profile.phone,address:profile.address,city:profile.city,postalCode:profile.postalCode,taxId:profile.taxId,payout:profile.payout,instagram:profile.links.instagram,x:profile.links.x,youtube:profile.links.youtube,website:profile.links.website,radioOn:profile.radioOn,radioTitle:profile.radioTitle,radioDesc:profile.radioDesc});
 async function syncProfileSnapshot(get:()=>S,revision:number){
  const snapshot=get().profile;if(!snapshot.artistName.trim()){const message="Artist name is required.";if(revision===profileSyncRevision){useStudioProfileSaveStatus.getState().set({state:"error",message});useUI.getState().notify(`Profile changes could not be saved: ${message}`)}return}const previous=profileSyncRequest.catch(()=>undefined);const request=previous.then(()=>updateStudioProfile(profileUpdatePayload(snapshot)));profileSyncRequest=request;
  try{await request;if(revision===profileSyncRevision)useStudioProfileSaveStatus.getState().set({state:"saved"})}

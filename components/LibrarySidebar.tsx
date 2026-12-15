@@ -17,6 +17,8 @@ import CreatePlaylistMenu from "./CreatePlaylistMenu";
 import LibraryItemMenu, { CtxItem } from "./LibraryItemMenu";
 import RenameModal from "./RenameModal";
 import ConfirmModal from "./ConfirmModal";
+import { usePlan } from "@/store/plan";
+import { canWatchVideos } from "@/lib/entitlements";
 
 const SORTS = ["Recents", "Recently Added", "Alphabetical", "Creator"] as const;
 type Sort = typeof SORTS[number];
@@ -25,7 +27,7 @@ const VIEWS: [View, typeof List][] = [["Compact", AlignJustify], ["List", List],
 type It = { id: string; name: string; kind: string; sub: string; color: string; added: number; image?: string; target?: string };
 const FILTERS = ["All", "Playlists", "Albums", "Artists", "Recent", "Searches", "Videos", "For You"];
 
-function FilterChips({ filter, setFilter }: { filter: string | null; setFilter: (filter: string | null) => void }) {
+function FilterChips({ filter, setFilter, filters }: { filter: string | null; setFilter: (filter: string | null) => void; filters:string[] }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -55,7 +57,7 @@ function FilterChips({ filter, setFilter }: { filter: string | null; setFilter: 
       <ChevronLeft size={16} />
     </button>}
     <div ref={viewport} className="flex gap-2 overflow-x-auto no-sb scroll-smooth">
-      {FILTERS.map(label => <button key={label} onClick={() => setFilter(label === "All" || filter === label ? null : label)}
+      {filters.map(label => <button key={label} onClick={() => setFilter(label === "All" || filter === label ? null : label)}
         className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap ${filter === label || (label === "All" && !filter) ? "bg-white text-black" : "bg-white/10 hover:bg-white/20"}`}>{label}</button>)}
     </div>
     {canScrollRight && <button type="button" aria-label="Scroll filters right" title="Scroll right" onClick={() => scroll(1)}
@@ -84,6 +86,8 @@ export default function LibrarySidebar() {
   const notify = useUI(state => state.notify);
   const mounted = useMounted();
   const create = useCreateItem();
+  const plan=usePlan(state=>state.plan);const expiresAt=usePlan(state=>state.expiresAt);const entitlements=usePlan(state=>state.entitlements);const videoAccess=canWatchVideos(entitlements,plan,expiresAt);
+  const filters=videoAccess?FILTERS:FILTERS.filter(label=>label!== "Videos");
   useCatalog(state => state.ver);
   const [filter, setFilter] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -146,12 +150,12 @@ export default function LibrarySidebar() {
     image: item.imageId ? getMediaUrl(item.imageId) : tracks.find(track => track.id === item.id)?.cover,
     added: Date.parse(item.createdAt) || 0,
   }));
-  const recentVideos: It[] = lib.recentVideos.map(item => ({
+  const recentVideos: It[] = videoAccess?lib.recentVideos.map(item => ({
     id: item.videoId, name: item.title, kind: "Video", sub: `Video • ${item.artist}`,
     color: tracks.find(track => track.id === item.id)?.color ?? "#333",
     image: item.imageId ? getMediaUrl(item.imageId) : tracks.find(track => track.id === item.id)?.cover,
     added: Date.parse(item.createdAt) || 0,
-  }));
+  })):[];
   const recentSearches: It[] = lib.recentSearches.map((item, index) => ({
     id: item.kind === "query" ? `search:${Date.parse(item.createdAt)}:${index}` : item.id,
     name: item.name, kind: item.kind === "artist" ? "Artist" : item.kind === "song" ? "Song" : "Search",
@@ -292,7 +296,7 @@ export default function LibrarySidebar() {
     {big ? <><p className="font-bold truncate mt-3">{item.name}</p><p className="text-sm text-muted truncate">{item.sub}</p></>
       : <span className="block text-xs truncate mt-1">{item.name}</span>}
   </button>;
-  const chips = <FilterChips filter={filter} setFilter={setFilter} />;
+  const chips = <FilterChips filter={filter} setFilter={setFilter} filters={filters} />;
   const sortMenu = <div className="relative">
     <button onClick={() => setSortOpen(open => !open)} aria-haspopup="menu" aria-expanded={sortOpen} title="Sort and view"
       className="flex gap-2 items-center text-sm text-muted hover:text-white">{sort}{view === "Grid" ? <LayoutGrid size={16} /> : view === "Compact" ? <AlignJustify size={16} /> : <List size={16} />}</button>

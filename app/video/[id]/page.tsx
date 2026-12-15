@@ -15,6 +15,8 @@ import { hasLinkedAudio, switchToVideo } from "@/lib/sync";
 import { VideoQueueRow } from "@/components/VideoCard";
 import ModeToggle from "@/components/ModeToggle";
 import MobileVideoControls from "@/components/MobileVideoControls";
+import { usePlan } from "@/store/plan";
+import { canWatchVideos } from "@/lib/entitlements";
 
 const formatDuration = (seconds: number) => (
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`
@@ -32,13 +34,17 @@ export default function VideoPage() {
   const ui = useUI();
   const library = useLibrary();
   const mounted = useMounted();
+  const plan = usePlan((state) => state.plan);
+  const expiresAt = usePlan((state) => state.expiresAt);
+  const entitlements = usePlan((state) => state.entitlements);
+  const videoAccess = canWatchVideos(entitlements, plan, expiresAt);
   const [more, setMore] = useState(false);
   const setSlot = useCallback((element: HTMLDivElement | null) => {
     useVideo.getState().set({ pageSlot: element });
   }, []);
 
   useEffect(() => {
-    if (!video) return;
+    if (!video || !videoAccess) return;
     const linkedTrack = video.linkedTrack
       ? tracks.find((track) => track.id === video.linkedTrack)
       : undefined;
@@ -49,7 +55,7 @@ export default function VideoPage() {
     } else {
       useVideo.getState().open(video.id);
     }
-  }, [video?.id]);
+  }, [video?.id, videoAccess]);
 
   useEffect(() => () => {
     setTimeout(() => {
@@ -65,6 +71,16 @@ export default function VideoPage() {
       <div className="p-10 text-center">
         <h1 className="text-2xl font-bold">Video not found</h1>
         <Link href="/video" className="mt-3 inline-block text-sm font-bold hover:underline">Browse videos</Link>
+      </div>
+    );
+  }
+
+  if (!videoAccess) {
+    return (
+      <div className="mx-auto max-w-[760px] px-5 py-16 text-center">
+        <h1 className="text-3xl font-extrabold">Music videos start with Premium Duo</h1>
+        <p className="mt-3 text-white/65">Upgrade to Premium Duo or Premium Family to watch music videos and unlock the video features included with those plans.</p>
+        <Link href="/premium" className="mt-6 inline-flex rounded-full bg-white px-7 py-3 font-bold text-black hover:bg-white/90">Explore Premium plans</Link>
       </div>
     );
   }
@@ -85,6 +101,7 @@ export default function VideoPage() {
   const active = currentVideoId === video.id;
   const inMiniPlayer = miniPlayer && active;
   const watch = () => {
+    if (!videoAccess) return;
     const player = usePlayer.getState();
     if (track && hasLinkedAudio(video)) {
       if (player.current !== track.id || !player.playing) player.play(track.id);
@@ -158,7 +175,7 @@ export default function VideoPage() {
           </div>
         </div>
 
-        <section className="rounded-xl border border-white/10 bg-[#111] p-4 md:p-5" aria-labelledby="video-about">
+        <section aria-labelledby="video-about">
           <h2 id="video-about" className="text-sm font-bold">About this video</h2>
           <p className={`mt-2 text-sm leading-6 text-white/65 ${more ? "" : "line-clamp-2"}`}>{video.desc}</p>
           <button onClick={() => setMore((value) => !value)} className="mt-2 text-sm font-bold text-white/80 hover:text-white">

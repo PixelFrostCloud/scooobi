@@ -11,5 +11,5 @@ export type Stats=Record<string,Record<string,Bucket>>;
 export type Comment={id:string;songId:string;user:string;text:string;date:number;hearted:boolean;hidden:boolean;reply:string};
 export type Withdrawal={id:string;date:number;amount:number;msisdn:string};
 export type Member={id:string;email:string;role:"Manager"|"Editor"|"Viewer"};
-export type Profile={active:boolean;artistName:string;bio:string;country:string;payout:string;feePaidAt:number|null;verified:boolean;avatarId:string|null;bannerId:string|null;
+export type Profile={active:boolean;artistName:string;bio:string;country:string;fullName:string;contactEmail:string;phone:string;address:string;city:string;postalCode:string;taxId:string;payout:string;feePaidAt:number|null;verified:boolean;avatarId:string|null;bannerId:string|null;
  links:{instagram:string;x:string;youtube:string;website:string};defaults:{visibility:Vis;license:string;explicit:boolean;genre:string;language:string};radioOn:boolean;radioTitle:string;radioDesc:string};

@@ -132,6 +132,8 @@ export default function PopularArtistsShelf({ fullPage = false }: { fullPage?: b
     </p>
   );
 
+  if (!loading && !error && !items.length) return null;
+
   if (fullPage) {
     return (
       <section className="p-6" aria-labelledby="popular-artists-heading">

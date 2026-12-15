@@ -44,7 +44,7 @@ export default function AdminSongDetail({id,mode="song"}:{id:string;mode?:Mode})
  useEffect(()=>{void refresh()},[id]);
  const act=async(action:"approve"|"reject"|"takedown"|"restore")=>{if(!song)return;let note="";if(action==="reject"||action==="takedown"){const response=window.prompt(action==="reject"?"Reason for rejection:":"Reason for taking this release down:");if(response===null)return;note=response.trim();if(!note)return}
   setBusy(true);setError("");try{if(action==="approve"||action==="reject")await reviewAdminSong(song.id,action,note);else await setAdminSongStatus(song.id,action,note);await refreshAdminCatalog();await refresh()}catch(e){setError(e instanceof Error?e.message:"Could not update this release.")}finally{setBusy(false)}};
- const back=mode==="video"?"/admin/videos":mode==="lyrics"?"/admin/lyrics":"/admin/songs";
+ const back=mode==="video"?"/hub/videos":mode==="lyrics"?"/hub/lyrics":"/hub/songs";
  const status=song?statusOf(song):"";
  const actions=song?[
   ...(status==="pending"?[{label:"Approve release",action:"approve" as const,perm:"approvals.write"},{label:"Reject release",action:"reject" as const,perm:"approvals.write"}]:[]),

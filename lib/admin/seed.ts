@@ -7,7 +7,7 @@ export const defaultConfig:Config={
  uploadsEnabled:true,
  requireApproval:true,
  streamRate:4,
- artistFee:50000,
+ artistFee:30000,
  minPayout:20000,
  maxUploadMb:500,
 };
@@ -15,7 +15,7 @@ export const defaultConfig:Config={
 export function seed():Collections&{config:Config;log:LogEntry[]}{
  return {
   users:[],artists:[],songs:[],videos:[],lyrics:[],reports:[],payouts:[],packages:[],
-  banners:[],announcements:[],notifications:[],collections:[],playlists:[],podcasts:[],
+  banners:[],announcements:[],notifications:[],ads:[],collections:[],playlists:[],podcasts:[],
   promos:[],feePayments:[],team:[],config:defaultConfig,log:[],
  };
 }

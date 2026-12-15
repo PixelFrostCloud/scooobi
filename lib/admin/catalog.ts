@@ -42,6 +42,27 @@ const mapArtists = (creators: Awaited<ReturnType<typeof getAdminCreatorData>>["c
     userId: String(creator.userId),
     email: creator.email,
     country: creator.country,
+    fullName: creator.fullName,
+    contactEmail: creator.contactEmail,
+    phone: creator.phone,
+    address: creator.address,
+    city: creator.city,
+    postalCode: creator.postalCode,
+    taxId: creator.taxId,
+    labelName: creator.labelName,
+    labelLegalName: creator.labelLegalName,
+    labelRegistrationNumber: creator.labelRegistrationNumber,
+    labelTaxId: creator.labelTaxId,
+    labelCountry: creator.labelCountry,
+    labelAddress: creator.labelAddress,
+    labelCity: creator.labelCity,
+    labelPostalCode: creator.labelPostalCode,
+    labelEmail: creator.labelEmail,
+    labelPhone: creator.labelPhone,
+    labelWebsite: creator.labelWebsite,
+    labelDescription: creator.labelDescription,
+    labelLogoId: creator.labelLogoId,
+    labelActive: creator.labelActive,
     status: creator.status === "review" ? "pending" : creator.status,
     verified: creator.identityStatus === "approved",
     identityStatus: creator.identityStatus,
@@ -109,6 +130,8 @@ const mapVideos = (records: AdminStudioSong[]): VideoRec[] =>
 const textOf = (line: AdminStudioSong["lyrics"][number]) =>
   typeof line === "string" ? line : line.text || "";
 
+let refreshRequest = 0;
+
 const mapLyrics = (records: AdminStudioSong[]): LyricRec[] =>
   records.filter((song) => song.mediaType !== "video" && song.hasLyrics && song.lyrics.length > 0).map((song) => ({
     id: song.id,
@@ -128,6 +151,7 @@ const mapLyrics = (records: AdminStudioSong[]): LyricRec[] =>
   }));
 
 export async function refreshAdminCatalog(options: { silent?: boolean } = {}) {
+  const request = ++refreshRequest;
   const store = useAdmin.getState();
   store.set({ ...(options.silent ? {} : { coreLoading: true }), coreError: "" });
   try {
@@ -142,6 +166,7 @@ export async function refreshAdminCatalog(options: { silent?: boolean } = {}) {
       result[note.entity]=[...(result[note.entity]??[]),{id:note.id,t:note.t,by:note.by,text:note.text}];
       return result;
     },{});
+    if (request !== refreshRequest) return;
     useAdmin.getState().set({
       users: users ? mapUsers(users.users) : [],
       artists: mapArtists(creators.creators),
@@ -156,12 +181,14 @@ export async function refreshAdminCatalog(options: { silent?: boolean } = {}) {
       banners: managed.records.banners??[],
       announcements: managed.records.announcements??[],
       notifications: managed.records.notifications??[],
+      ads: managed.records.ads??[],
       promos: managed.records.promos??[],
       entityNotes,
       coreLoading: false,
       coreError: "",
     });
   } catch (error) {
+    if (request !== refreshRequest) return;
     useAdmin.getState().set({ coreLoading: false, coreError: error instanceof Error ? error.message : "Could not load live admin records." });
     throw error;
   }

@@ -5,9 +5,16 @@ import { Search } from "lucide-react";
 import { isCatalogVideoId, videos } from "@/lib/data";
 import { useCatalog } from "@/store/catalog";
 import VideoCard from "@/components/VideoCard";
+import { usePlan } from "@/store/plan";
+import { canWatchVideos } from "@/lib/entitlements";
+import Link from "next/link";
 
 export default function Videos() {
   const catalogVersion = useCatalog((state) => state.ver);
+  const plan = usePlan((state) => state.plan);
+  const expiresAt = usePlan((state) => state.expiresAt);
+  const entitlements = usePlan((state) => state.entitlements);
+  const videoAccess = canWatchVideos(entitlements, plan, expiresAt);
   void catalogVersion;
   const catalogVideos = videos.filter((video,index,all) => isCatalogVideoId(video.id)&&all.findIndex(candidate=>candidate.id===video.id)===index);
   const artists = [...new Set(catalogVideos.map((video) => video.artist))].sort((a, b) => a.localeCompare(b));
@@ -18,6 +25,16 @@ export default function Videos() {
     : catalogVideos.filter((video) => video.artist === artistFilter);
   const search = query.trim().toLowerCase();
   const filteredVideos = visibleVideos.filter((video) => !search || `${video.title} ${video.artist}`.toLowerCase().includes(search));
+
+  if (!videoAccess) {
+    return (
+      <div className="mx-auto max-w-[760px] px-5 py-16 text-center">
+        <h1 className="text-3xl font-extrabold">Music videos are a Premium feature</h1>
+        <p className="mt-3 text-white/65">Subscribe to a Premium plan to watch music videos and visual stories from Scooobi artists.</p>
+        <Link href="/premium" className="mt-6 inline-flex rounded-full bg-white px-7 py-3 font-bold text-black hover:bg-white/90">Explore Premium plans</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full min-w-0 max-w-full overflow-x-clip p-4 sm:p-6 md:p-8">

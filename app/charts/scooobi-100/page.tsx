@@ -35,6 +35,7 @@ export default function Scooobi100Page() {
   return (
     <div className="pb-10">
       <section className="px-4 py-6 md:px-10">
+        <h1 className="mb-6 text-3xl font-extrabold md:text-4xl">Scooobi 100</h1>
         <div>
           {loading && <p role="status" className="py-8 text-center text-sm text-muted">Loading the Scooobi 100…</p>}
           {error && <p role="alert" className="py-8 text-center text-sm text-red-300">{error}</p>}

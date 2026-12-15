@@ -1,4 +1,5 @@
-import type { Announcement, EPlaylist, Pkg, Promo, Banner, Collection, Report, Notif } from "@/lib/admin/types";
+import type { Announcement, EPlaylist, Pkg, Promo, Banner, Collection, Report, Notif, AdCampaign as AdminAdCampaign } from "@/lib/admin/types";
+import type { PlanEntitlements } from "@/lib/entitlements";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api").replace(/\/$/, "");
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
@@ -112,6 +113,8 @@ export async function register(input: {
   email: string;
   password: string;
   display_name: string;
+  date_of_birth: string;
+  country: string;
 }) {
   return post<{ authenticated: true; user: ApiUser }>("/auth/register/", input);
 }
@@ -130,7 +133,7 @@ export type AccountSnapshot = {
     private_session:boolean; share_activity:boolean; email_news:boolean; email_recommendations:boolean;
     release_notifications:boolean; autoplay:boolean; allow_explicit:boolean; fade_duration:number;
   };
-  account_type:"listener"|"creator"; creator_status:string|null; plan:string; plan_expires_at:string|null;
+  account_type:"listener"|"creator"; creator_status:string|null; plan:string; plan_code:string; plan_expires_at:string|null; entitlements:PlanEntitlements;
 };
 export async function getAccountSnapshot(){return request<AccountSnapshot>("/account/")}
 export async function saveAccountProfile(input:{display_name:string;date_of_birth:string;country:string;bio:string}){return post<AccountSnapshot>("/account/profile/",input)}
@@ -138,14 +141,17 @@ export async function saveAccountPreference(input:Partial<AccountSnapshot["prefe
 export async function setAccountType(account_type:"listener"|"creator"){return post<AccountSnapshot>("/account/type/",{account_type})}
 export async function changeAccountPassword(current_password:string,new_password:string){return post<{success:boolean}>("/account/password/",{current_password,new_password})}
 export async function redeemAccountCode(code:string){return post<AccountSnapshot&{message:string}>("/account/redeem/",{code})}
-export type SubscriptionPlan={id:string;name:string;amount:number;currency:string;period_days:number;period:string;features:string[]};
+export type SubscriptionPlan={id:string;name:string;amount:number;currency:string;period_days:number;period:string;features:string[];entitlements:PlanEntitlements};
 export type BillingMethod={id:"iotec"|"flutterwave";name:string;provider:string;enabled:boolean;reason:string};
 export async function getSubscriptionPlans(){return request<{plans:SubscriptionPlan[]}>("/billing/plans/")}
 export async function getBillingMethods(plan:string,country:string){return request<{methods:BillingMethod[];country:string;currency:string}>(`/billing/methods/?plan=${encodeURIComponent(plan)}&country=${encodeURIComponent(country)}`)}
 export type BillingQuote={plan:string;currency:string;subtotal:number;discount:number;amount:number;code:string};
 export async function getBillingQuote(plan:string,code=""){return request<BillingQuote>(`/billing/quote/?plan=${encodeURIComponent(plan)}&code=${encodeURIComponent(code)}`)}
 export async function startBillingCheckout(input:{plan:string;country:string;provider:string;phone?:string;promo_code?:string}){return post<{reference:string;status:string;message?:string;checkout_url?:string;provider:string}>("/billing/checkout/",input)}
-export async function getBillingPaymentStatus(reference:string,transaction_id?:string){return post<{reference:string;status:"pending"|"success"|"failed"|"cancelled";message:string;plan:string;expires_at:string|null}>(`/billing/payments/${encodeURIComponent(reference)}/status/`,{transaction_id})}
+export async function getBillingPaymentStatus(reference:string,transaction_id?:string){return post<{reference:string;status:"pending"|"success"|"failed"|"cancelled";message:string;plan:string;expires_at:string|null;entitlements:PlanEntitlements}>(`/billing/payments/${encodeURIComponent(reference)}/status/`,{transaction_id})}
+
+export type AdCampaign={id:string;title:string;advertiser:string;body:string;audioUrl:string;imageUrl:string;destinationUrl:string;intervalTracks:number};
+export async function getAdCampaigns(){return request<{campaigns:AdCampaign[]}>("/ads/")}
 
 export async function adminLogin(input: { identifier: string; password: string }) {
   return post<{ authenticated: true; user: ApiUser }>("/auth/admin/login/", input);
@@ -217,7 +223,8 @@ export async function getApiHealth() {
 }
 
 export type CreatorIdentityStatus = "required" | "pending" | "approved" | "rejected";
-export type StudioCreator = { id:number; artistName:string; bio:string; country:string; payout:string; feePaidAt:number|null; verified:boolean; avatarId:string|null; bannerId:string|null; radioOn:boolean; radioTitle:string; radioDesc:string; links:{instagram:string;x:string;youtube:string;website:string}; status:string; identityStatus:CreatorIdentityStatus; identityReviewNote:string; identitySubmittedAt:string|null; payment:{provider:string;method:string;amount:number;reference:string;status:string} };
+export type StudioCreator = { id:number; artistName:string; bio:string; country:string; fullName:string; contactEmail:string; phone:string; address:string; city:string; postalCode:string; taxId:string; payout:string; feePaidAt:number|null; verified:boolean; avatarId:string|null; bannerId:string|null; radioOn:boolean; radioTitle:string; radioDesc:string; links:{instagram:string;x:string;youtube:string;website:string}; status:string; identityStatus:CreatorIdentityStatus; identityReviewNote:string; identitySubmittedAt:string|null; payment:{provider:string;method:string;amount:number;reference:string;status:string} };
+export type StudioRecordLabel={id:number;name:string;legalName:string;registrationNumber:string;taxId:string;country:string;address:string;city:string;postalCode:string;email:string;phone:string;website:string;description:string;logoId:string|null;active:boolean};
 export type StudioSplitInvitation = {
   id:string; songId:string; songTitle:string; owner:string; role:string; percentage:number; version:number; created:string;
   participants:{id:string;name:string;role:string;percentage:number}[];
@@ -225,16 +232,25 @@ export type StudioSplitInvitation = {
 export type StudioSplitEarning = {songId:string;title:string;streams:number;earnedUgx:number;last30DaysUgx:number};
 export type StudioSnapshot = { creator: null | StudioCreator; songs?: any[]; albums?:any[]; payouts?:any[]; earnedUgx?:number; availableUgx?:number; splitInvitations?:StudioSplitInvitation[]; splitEarnings?:StudioSplitEarning[]; stats?:Record<string,Record<string,{streams:number;watchSec:number;shares:number;likes:number}>>; feeUgx:number; rateUgx?:number; minPayoutUgx?:number; minStreamSeconds?:number; uploadsEnabled?:boolean; requireReview?:boolean };
 export async function getStudioSnapshot(){ return request<StudioSnapshot>("/studio/me/"); }
+export type StudioPaymentMethod={id:"mtn_momo"|"airtel_money"|"card";name:string;provider:string;enabled:boolean;reason:string};
+export async function getStudioPaymentMethods(){ return request<{methods:StudioPaymentMethod[]}>("/studio/payment-methods/"); }
 export async function registerCreator(input:{artist_name:string;country:string;method:string;payout_number:string;identity_document:File}) {
   const token=await csrfToken();const form=new FormData();
   for(const [key,value] of Object.entries(input))form.set(key,value);
-  return request<StudioSnapshot & {creator:NonNullable<StudioSnapshot["creator"]>}>("/studio/register/",{method:"POST",headers:{"X-CSRFToken":token},body:form});
+  return request<{reference:string;status:string;message?:string;checkout_url?:string;provider:string}>("/studio/register/",{method:"POST",headers:{"X-CSRFToken":token},body:form});
 }
+export async function getCreatorPaymentStatus(reference:string,transactionId=""){return post<{reference:string;status:string;message?:string;creator:StudioCreator|null}>(`/studio/register/status/${encodeURIComponent(reference)}/`,{transaction_id:transactionId})}
 export async function submitCreatorIdentity(identityDocument:File) {
   const token=await csrfToken();const form=new FormData();form.set("identity_document",identityDocument);
   return request<{creator:NonNullable<StudioSnapshot["creator"]>}>("/studio/identity/",{method:"POST",headers:{"X-CSRFToken":token},body:form});
 }
 export async function updateStudioProfile(profile:Record<string,unknown>){return post<{creator:NonNullable<StudioSnapshot["creator"]>}>("/studio/profile/",profile)}
+export async function getStudioRecordLabel(){return request<{label:StudioRecordLabel|null}>("/studio/label/")}
+export async function saveStudioRecordLabel(label:Record<string,unknown>){return post<{label:StudioRecordLabel}>("/studio/label/",label)}
+export async function uploadStudioRecordLabelLogo(file?:File){
+  const token=await csrfToken();const form=new FormData();if(file)form.set("file",file);else form.set("remove","1");
+  return request<{label:StudioRecordLabel}>("/studio/label/logo/",{method:"POST",headers:{"X-CSRFToken":token},body:form});
+}
 export async function uploadStudioProfileMedia(kind:"avatar"|"banner",file?:File){const token=await csrfToken();const form=new FormData();if(file)form.set("file",file);else form.set("remove","1");return request<{creator:NonNullable<StudioSnapshot["creator"]>}>(`/studio/profile/media/${kind}/`,{method:"POST",headers:{"X-CSRFToken":token},body:form})}
 export async function uploadStudioMedia(input:{title:string;file:File;kind:"audio"|"video";duration:number}) {
   const token=await csrfToken();const form=new FormData();form.set("title",input.title);form.set(input.kind,input.file);form.set("duration",String(input.duration));
@@ -393,6 +409,10 @@ export type AdminCreator={
   id:number;userId:number;name:string;email:string;status:"active"|"review"|"suspended";created:string;
   payment:string;feePaid:boolean;payout:string;songs:number;streams:number;followers:number;genre:string;
   country:string;identityStatus:CreatorIdentityStatus;identitySubmittedAt:string|null;hasIdentityDocument:boolean;
+  fullName:string;contactEmail:string;phone:string;address:string;city:string;postalCode:string;taxId:string;
+  labelName:string;labelLegalName:string;labelRegistrationNumber:string;labelTaxId:string;labelCountry:string;
+  labelAddress:string;labelCity:string;labelPostalCode:string;labelEmail:string;labelPhone:string;
+  labelWebsite:string;labelDescription:string;labelLogoId:string|null;labelActive:boolean;
 };
 export type AdminCreatorPayment={reference:string;email:string;amount:number;method:string;status:"succeeded"|"failed"|"refunded";provider:string;created:string};
 export type AdminCreatorPayout={id:string;creator:string;email:string;amount:number;number:string;status:"pending"|"approved"|"paid"|"held"|"rejected";created:string;note:string};
@@ -400,10 +420,10 @@ export type AdminPlatformActivity={id:number;kind:string;actor:string;descriptio
 export type AdminCreatorData={creators:AdminCreator[];payments:AdminCreatorPayment[];payouts:AdminCreatorPayout[];queue:AdminStudioSong[];playlistQueue:RemotePlaylist[];activities:AdminPlatformActivity[];settings:{fee:number;rate:number;minPayout:number;requireReview:boolean;uploadsEnabled:boolean;signupsOpen:boolean;maxUploadMb:number;extraConfig:Record<string,unknown>}};
 export async function getAdminCreatorData(){return request<AdminCreatorData>("/admin/creator-data/")}
 export type AdminManagedRecord={id:string;[key:string]:unknown};
-export type AdminManagedCategory="playlists"|"collections"|"reports"|"packages"|"banners"|"announcements"|"notifications"|"promos"|"notes";
+export type AdminManagedCategory="playlists"|"collections"|"reports"|"packages"|"banners"|"announcements"|"notifications"|"ads"|"promos"|"notes";
 export type AdminManagedRecords={
   playlists?:EPlaylist[];collections?:Collection[];reports?:Report[];packages?:Pkg[];banners?:Banner[];
-  announcements?:Announcement[];notifications?:Notif[];promos?:Promo[];
+  announcements?:Announcement[];notifications?:Notif[];ads?:AdminAdCampaign[];promos?:Promo[];
   notes?:Array<{id:string;entity:string;by:string;text:string;t:number}>;
 };
 export async function getAdminManagedRecords(){return request<{records:AdminManagedRecords}>("/admin/managed-records/")}
@@ -431,6 +451,9 @@ export async function reviewAdminCreatorIdentity(creatorId:number,status:"approv
 }
 export async function setAdminCreatorStatus(id:number,status:"active"|"suspended"){
   return post<{id:number;status:"active"|"suspended"}>(`/admin/creators/${id}/status/`,{status});
+}
+export async function updateAdminCreatorProfile(id:number,profile:Record<string,unknown>){
+  return post<{creator:StudioCreator}>(`/admin/creators/${id}/profile/`,profile);
 }
 export type AdminLyricLine=string|{text?:string;time?:number|null;t?:number|null;start?:number|null};
 export type AdminSplitShare={id:string;name:string;email:string;role:string;percentage:number;acceptedAt:string|null;payoutConfigured:boolean;isOwner:boolean};

@@ -24,7 +24,7 @@ export const useAdmin=create<S>()(persist((set,get)=>({
    const migrated=version<4?{
     ...state,
     users:[],artists:[],songs:[],videos:[],lyrics:[],reports:[],payouts:[],packages:[],
-    banners:[],announcements:[],notifications:[],collections:[],playlists:[],podcasts:[],
+    banners:[],announcements:[],notifications:[],ads:[],collections:[],playlists:[],podcasts:[],
     promos:[],feePayments:[],team:[],
     entityNotes:{},
     log:(state.log??[]).filter(entry=>Boolean(entry.entityId)),
@@ -35,6 +35,6 @@ export const useAdmin=create<S>()(persist((set,get)=>({
    return migrated as S;
   },
   partialize:(state)=>({...state,users:[],artists:[],songs:[],videos:[],lyrics:[],reports:[],payouts:[],packages:[],
-   banners:[],announcements:[],notifications:[],collections:[],playlists:[],podcasts:[],promos:[],feePayments:[],team:[],
+   banners:[],announcements:[],notifications:[],ads:[],collections:[],playlists:[],podcasts:[],promos:[],feePayments:[],team:[],
    entityNotes:{},coreLoading:false,coreError:""}),
  }));

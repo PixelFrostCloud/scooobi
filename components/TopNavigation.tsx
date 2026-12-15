@@ -16,10 +16,15 @@ import { useListenerNotifications } from "@/hooks/useListenerNotifications";
 import ImagePlaceholder from "./ImagePlaceholder";
 import BrandLogo from "@/components/BrandLogo";
 import { syncListenerCatalog } from "@/lib/catalog";
+import { usePlan } from "@/store/plan";
+import { isSubscriptionActive } from "@/lib/entitlements";
 export default function TopNavigation(){
  const r=useRouter();const [q,setQ]=useState("");const [open,setOpen]=useState(false);const [menu,setMenu]=useState<null|"notif"|"profile"|"app">(null);
  const {play,liked,toggleLike}=usePlayer();const {saved,toggleSave}=useLibrary();const [active,setActive]=useState(-1);const [searchResults,setSearchResults]=useState<ListenerCatalogSearchResponse|null>(null);const notify=useUI(state=>state.notify);const {user,photo,logout}=useAuth();const m=useMounted();const ql=q.trim().toLowerCase();
+ const plan=usePlan(state=>state.plan);const expiresAt=usePlan(state=>state.expiresAt);const premiumActive=isSubscriptionActive(plan,expiresAt);
+ const creatorActive=usePlan(state=>state.creatorActive);
  const listenerNotifications=useListenerNotifications(m&&!!user);
+ const unreadNotifications=listenerNotifications.notifications.filter(notification=>!notification.readAt);
  useEffect(()=>{if(!open||ql.length<2){setSearchResults(null);return}let current=true;setSearchResults(null);const timer=window.setTimeout(()=>{void searchListenerCatalog(q.trim()).then(result=>{if(current)setSearchResults(result)}).catch(error=>{if(current)notify(error instanceof Error?error.message:"Search could not reach the catalog.")})},250);return()=>{current=false;window.clearTimeout(timer)}},[open,ql,notify]);
  const saveSearch=(input:{query:string;kind:"query"|"song"|"artist";targetId?:string})=>{if(!user||useSettings.getState().privateSession)return;void recordListenerSearch(input).then(result=>{if(result.recorded)void useLibrary.getState().refreshActivityRemote().catch(error=>notify(error instanceof Error?error.message:"Could not refresh recent searches."))}).catch(error=>notify(error instanceof Error?error.message:"Could not save this recent search."))};
  const search=(t:string)=>{const query=t.trim();if(query)saveSearch({query,kind:"query"});r.push("/search?q="+encodeURIComponent(query));setOpen(false)};
@@ -39,7 +44,8 @@ export default function TopNavigation(){
   else if(e.key==="Escape")setOpen(false)};
  const go=(h:string)=>{setMenu(null);r.push(h)};
  const openFriends=()=>{if(window.innerWidth<1024)go("/friend-activity");else usePlayer.getState().set({rightOpen:true,rightView:"friends"})};
- const links:[string,string][]=[["Account","/account"],["Profile","/profile"],["Creator Studio","/studio"],["Upgrade to Premium","/premium"],["Support","/help"],["Download","/download"],["Settings","/settings"]];
+ const premiumLink:[string,string]|null=creatorActive?null:[premiumActive?"Premium":"Upgrade to Premium",premiumActive?"/account":"/premium"];
+ const links:[string,string][]=[["Account","/account"],["Profile","/profile"],["Creator Studio","/studio"],...(premiumLink?[premiumLink]:[]),["Support","/help"],["Settings","/settings"]];
  const circ="w-12 h-12 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] hover:scale-[1.04] transition grid place-items-center";
  return <header className="h-16 flex items-center justify-between px-2 sm:px-3 gap-2 sm:gap-4 shrink-0 relative min-w-0">
   <div className="flex items-center gap-2 shrink-0 xl:w-[260px]"><Link href="/" aria-label="Scooobi home" className="xl:hidden flex items-center gap-1.5 shrink-0"><BrandLogo className="w-9 h-9"/><img src="/logo%20icon%205.png" alt="" aria-hidden="true" className="h-5 w-auto object-contain"/></Link><div className="hidden xl:flex items-center gap-2"><Link href="/" aria-label="Scooobi home" className="flex items-center gap-2 shrink-0"><BrandLogo className="w-8 h-8"/><img src="/logo%20icon%205.png" alt="" aria-hidden="true" className="h-5 w-auto object-contain"/></Link><button aria-label="More options" title="More options" onClick={()=>setMenu(menu==="app"?null:"app")} className="p-2 text-white"><MoreHorizontal size={20}/></button></div></div>
@@ -57,19 +63,19 @@ export default function TopNavigation(){
   <div className="flex items-center gap-1 xl:hidden">
    <button aria-label="Notifications" title="What's New" onClick={()=>{if(user&&menu!=="notif")void listenerNotifications.refresh();setMenu(menu==="notif"?null:"notif")}} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted hover:bg-white/10 hover:text-white"><Bell size={20}/>{listenerNotifications.unreadCount>0&&<span className="absolute right-1 top-1 min-w-4 h-4 rounded-full bg-accent px-1 text-[10px] font-bold text-black grid place-items-center">{listenerNotifications.unreadCount>99?"99+":listenerNotifications.unreadCount}</span>}</button>
    <button aria-label="Profile" title={user??"Profile"} onClick={()=>setMenu(menu==="profile"?null:"profile")} className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1f1f1f] text-muted hover:bg-[#2a2a2a] hover:text-white">
-    {m&&user?(photo?<img src={photo} alt="" className="h-full w-full object-cover"/>:<span className="grid h-full w-full place-items-center bg-orange-600 text-sm font-bold text-black">{user[0].toUpperCase()}</span>):<UserRound size={20}/>}
+    {m&&user?(photo?<img src={photo} alt="" className="h-full w-full object-cover"/>:<span className="grid h-full w-full place-items-center bg-[#087a45] text-sm font-bold text-white">{user[0].toUpperCase()}</span>):<UserRound size={20}/>}
    </button>
   </div>
   {m&&user?<div className="hidden xl:flex gap-3 items-center w-[260px] justify-end">
    <button aria-label="Notifications" title="What's New" onClick={()=>{if(menu!=="notif")void listenerNotifications.refresh();setMenu(menu==="notif"?null:"notif")}} className="relative p-2 text-muted hover:text-white hover:scale-105"><Bell size={20}/>{listenerNotifications.unreadCount>0&&<span className="absolute top-0 right-0 min-w-4 h-4 px-1 rounded-full bg-accent text-black text-[10px] font-bold grid place-items-center">{listenerNotifications.unreadCount>99?"99+":listenerNotifications.unreadCount}</span>}</button>
    <button aria-label="Friend activity" title="Friend Activity" onClick={openFriends} className="p-2 text-muted hover:text-white hover:scale-105"><Users size={20}/></button>
-   <button aria-label="Profile" title={user} onClick={()=>setMenu(menu==="profile"?null:"profile")} className={circ}>{photo?<img src={photo} alt="" className="w-8 h-8 rounded-full object-cover"/>:<span className="w-8 h-8 rounded-full bg-orange-600 grid place-items-center font-bold text-sm text-black">{user[0].toUpperCase()}</span>}</button></div>
+   <button aria-label="Profile" title={user} onClick={()=>setMenu(menu==="profile"?null:"profile")} className={circ}>{photo?<img src={photo} alt="" className="w-8 h-8 rounded-full object-cover"/>:<span className="w-8 h-8 rounded-full bg-[#087a45] grid place-items-center font-bold text-sm text-white">{user[0].toUpperCase()}</span>}</button></div>
    :<div className="hidden xl:flex gap-1 sm:gap-2 items-center justify-end shrink-0"><Link href="/login" className="h-9 sm:h-10 px-2 sm:px-4 inline-flex items-center justify-center rounded-full text-xs sm:text-sm font-bold text-white hover:text-accent transition whitespace-nowrap">Log in</Link><Link href="/signup" className="h-9 sm:h-10 px-3 sm:px-5 inline-flex items-center justify-center rounded-full bg-white text-black text-xs sm:text-sm font-bold hover:scale-[1.03] transition whitespace-nowrap">Sign up</Link></div>}
   {menu&&<><div className="fixed inset-0 z-40" onClick={()=>setMenu(null)}/>
    <div className={`absolute top-14 z-50 bg-[#282828] rounded-lg shadow-2xl p-1 w-[280px] ${menu==="app"?"left-3":"right-3"}`}>
     {menu==="notif"?!user?<div className="p-3"><p className="font-bold">What&apos;s New</p><p className="mt-2 text-sm text-muted">Log in to see your notifications.</p><Link href="/login" onClick={()=>setMenu(null)} className="mt-3 inline-block text-sm font-bold underline">Log in</Link></div>:<><div className="flex items-center justify-between p-3"><p className="font-bold">What&apos;s New</p>{listenerNotifications.unreadCount>0&&<button onClick={()=>void listenerNotifications.markAllRead()} className="text-xs text-muted hover:text-white">Mark all read</button>}</div>
      {listenerNotifications.error&&<p role="alert" className="px-3 pb-2 text-xs text-red-300">{listenerNotifications.error}</p>}
-     {listenerNotifications.loading?<p className="p-3 text-sm text-muted">Loading notifications…</p>:listenerNotifications.notifications.length?listenerNotifications.notifications.slice(0,4).map(notification=><div key={notification.id} className={`flex items-center gap-2 p-2 rounded hover:bg-white/10 ${notification.readAt?"":"bg-white/[0.04]"}`}>
+     {listenerNotifications.loading?<p className="p-3 text-sm text-muted">Loading notifications…</p>:unreadNotifications.length?unreadNotifications.slice(0,4).map(notification=><div key={notification.id} className="flex items-center gap-2 p-2 rounded bg-white/[0.04] hover:bg-white/10">
       <button onClick={()=>{if(!notification.readAt)void listenerNotifications.markRead(notification.id,true);go(notification.targetUrl)}} className="min-w-0 flex flex-1 gap-3 items-center text-left">
        <ImagePlaceholder src={notification.imageId?getMediaUrl(notification.imageId):undefined} color="#3a3a3a" className="w-10"/>
        <span className="min-w-0"><span className="block text-sm truncate">{notification.title}</span><span className="block text-xs text-muted truncate">{notification.body}</span></span>

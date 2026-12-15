@@ -19,9 +19,12 @@ import { JumpBackInShelf, LikedAlbumsShelf } from "@/components/HomeLibraryShelv
 import { getMediaUrl } from "@/lib/api";
 import PublicPlaylistsShelf from "@/components/PublicPlaylistsShelf";
 import Scooobi100Shelf from "@/components/Scooobi100Shelf";
+import { usePlan } from "@/store/plan";
+import { canWatchVideos } from "@/lib/entitlements";
 export default function Home(){
  const {liked}=usePlayer();const {playlists,recentlyPlayed,libraryAlbums}=useLibrary();const m=useMounted();
  const catalogVersion=useCatalog(s=>s.ver);const catalogStatus=useCatalog(s=>s.status);const catalogError=useCatalog(s=>s.error);const retryCatalog=useCatalog(s=>s.retry);void catalogVersion;
+ const plan=usePlan(s=>s.plan);const expiresAt=usePlan(s=>s.expiresAt);const entitlements=usePlan(s=>s.entitlements);const videoAccess=canWatchVideos(entitlements,plan,expiresAt);
  const [tab,setTab]=useState("All");const root=useRef<HTMLDivElement>(null);const [sy,setSy]=useState(0);
  useEffect(()=>{const sc=root.current?.closest("main");if(!sc)return;const h=()=>setSy(sc.scrollTop);sc.addEventListener("scroll",h,{passive:true});return()=>sc.removeEventListener("scroll",h)},[]);
  const k=Math.min(1,sy/300);
@@ -75,7 +78,6 @@ export default function Home(){
    <Scooobi100Shelf/>
    {catalogStatus==="ready"&&popularAlbums.length>0&&<Shelf kicker="Albums listeners are streaming" title="Popular Albums" href="/albums">{popularAlbums.map(album=><Card key={album.id} item={albItem(album)}/>)}</Shelf>}
    {catalogStatus==="ready"&&newestAlbums.length>0&&<Shelf kicker="Full-length releases and EPs from Scooobi artists" title="New Albums & EPs" href="/albums">{newestAlbums.map(album=><Card key={album.id} item={albItem(album)}/>)}</Shelf>}
-   {catalogStatus==="ready"&&catalogAlbums.length===0&&<section className="mt-10"><div className="mb-4"><h2 className="text-2xl font-bold">Popular Albums</h2></div><div className="flex flex-col gap-3 rounded-lg border border-white/10 bg-[#151515] p-5 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm text-muted">Published albums and EPs from Scooobi artists will appear here.</p><Link href="/albums" className="w-fit text-sm font-bold text-white underline underline-offset-4">Explore albums</Link></div></section>}
    {stations.length>0&&<Shelf kicker="Non-stop music from Scooobi artists." title="Recommended Stations" href="/radio">{stations.map(s=><RadioStationCard key={s.id} station={s}/>)}</Shelf>}
    {tracks.some(t=>t.id.startsWith("b_")&&t.mediaType!=="video")&&<Shelf kicker="Fresh music from Scooobi artists" title="New releases" href="/singles">{tracks.filter(t=>t.id.startsWith("b_")&&t.mediaType!=="video").map(t=><Card key={t.id} item={trkItem(t)}/>)}</Shelf>}
    <FavoriteArtistsShelf/>
@@ -86,6 +88,6 @@ export default function Home(){
    <JumpBackInShelf/>
    <LikedAlbumsShelf/>
    <TopMixesShelf/>
-   {catalogVideos.length>0&&<Shelf title="Sound in Motion" href="/video">{catalogVideos.slice(0,3).map(v=><VideoCard key={`sound-${v.id}`} v={v} carousel/>)}</Shelf>}
-   {trendingVideos.length>1&&<Shelf kicker="Popular with listeners" title="Trending visuals" href="/video">{trendingVideos.slice(0,8).map(({video,track})=><VideoCard key={`trending-${video.id}`} v={video} carousel listeners={track.listeners??0} scooobiTag/>)}</Shelf>}
-   {newestVideos.length>1&&<Shelf kicker="Fresh visuals from the catalog" title="New visual drops" href="/video">{newestVideos.slice(0,8).map(v=><VideoCard key={`new-${v.id}`} v={v} carousel/>)}</Shelf>}</div></div>}
+   {videoAccess&&catalogVideos.length>0&&<Shelf title="Sound in Motion" href="/video">{catalogVideos.slice(0,3).map(v=><VideoCard key={`sound-${v.id}`} v={v} carousel/>)}</Shelf>}
+   {videoAccess&&trendingVideos.length>1&&<Shelf kicker="Popular with listeners" title="Trending visuals" href="/video">{trendingVideos.slice(0,8).map(({video,track})=><VideoCard key={`trending-${video.id}`} v={video} carousel listeners={track.listeners??0} scooobiTag/>)}</Shelf>}
+   {videoAccess&&newestVideos.length>1&&<Shelf kicker="Fresh visuals from the catalog" title="New visual drops" href="/video">{newestVideos.slice(0,8).map(v=><VideoCard key={`new-${v.id}`} v={v} carousel/>)}</Shelf>}</div></div>}

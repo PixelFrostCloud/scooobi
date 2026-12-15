@@ -6,6 +6,7 @@ import { useLibrary } from "@/store/library";
 import { usePlayer } from "@/store/player";
 import { DEFAULT_ACCOUNT_PREFERENCES, useSettings } from "@/store/settings";
 import { useUI } from "@/store/ui";
+import { usePlan } from "@/store/plan";
 
 export default function AuthBootstrap() {
   const setUser = useAuth((state) => state.setUser);
@@ -40,12 +41,20 @@ export default function AuthBootstrap() {
     if (!user) {
       useLibrary.getState().setRemoteReady(true);
       useSettings.getState().setPreferences(DEFAULT_ACCOUNT_PREFERENCES);
+      usePlan.getState().setSubscription("Free", null);
+      usePlan.getState().setCreatorActive(false);
       return;
     }
     useLibrary.getState().setRemoteReady(false);
     let active = true;
     void getAccountSnapshot()
-      .then((account) => { if (active) useSettings.getState().setPreferences(account.preferences); })
+      .then((account) => {
+        if (active) {
+          useSettings.getState().setPreferences(account.preferences);
+          usePlan.getState().setSubscription(account.plan, account.plan_expires_at, account.entitlements);
+          usePlan.getState().setCreatorActive(account.creator_status === "active");
+        }
+      })
       .catch((error) => { if (active) useUI.getState().notify(error instanceof Error ? error.message : "Could not sync your account settings."); });
     void useLibrary.getState().syncRemote()
       .then((library) => { if (active) usePlayer.getState().set({ liked: library.likedTrackIds }); })

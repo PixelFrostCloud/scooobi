@@ -24,4 +24,4 @@ export default function AppMenu({onClose}:{onClose:()=>void}){
   <Link href="/account" onClick={onClose} className={b}>Account</Link><Link href="/settings" onClick={onClose} className={b}>Settings</Link>
   <H>Help</H>
   <button className={b} onClick={run(()=>ui.open("shortcuts"))}>Keyboard shortcuts</button><button className={b} onClick={run(()=>ui.open("about"))}>About Scooobi</button>
-  <Link href="/help" onClick={onClose} className={b}>Support</Link><Link href="/legal" onClick={onClose} className={b}>Legal</Link><Link href="/admin" onClick={onClose} className={b}>Admin console (demo)</Link></div>}
+  <Link href="/help" onClick={onClose} className={b}>Support</Link><Link href="/legal" onClick={onClose} className={b}>Legal</Link><Link href="/hub" onClick={onClose} className={b}>Admin console (demo)</Link></div>}
