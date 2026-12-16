@@ -5,6 +5,7 @@ import { albums, stations, tracks, videos } from "@/lib/data";
 import { usePlayer } from "@/store/player";
 import { useLibrary } from "@/store/library";
 import { useMounted } from "@/hooks/useMounted";
+import BrandLogo from "@/components/BrandLogo";
 import VideoCard from "@/components/VideoCard";
 import HomeBanner from "@/components/HomeBanner";
 import { Card, Item, Shelf } from "@/components/Shelf";
@@ -30,6 +31,7 @@ export default function Home(){
  const k=Math.min(1,sy/300);
  const mix=(a:number,b:number)=>Math.round(a+(b-a)*k);const hdr=`rgba(${mix(79,18)},${mix(79,18)},${mix(79,18)},${Math.min(1,sy/40)})`;
  const realLiked=liked.filter(id=>/^b_[0-9a-f-]{36}$/i.test(id));
+ const catalogSongs=tracks.filter(t=>t.id.startsWith("b_")&&t.mediaType!=="video");
  const playlistItems:Item[]=m?playlists.filter(p=>/^[0-9a-f-]{36}$/i.test(p.id)&&p.public&&p.image).slice(0,2).map(p=>({
   id:p.id,title:p.name,sub:"Public playlist",href:"/playlist/"+p.id,color:p.color,image:p.image,kind:"playlist",
   playIds:p.tracks.filter(id=>/^b_[0-9a-f-]{36}$/i.test(id)),
@@ -73,13 +75,18 @@ export default function Home(){
   .sort((a,b)=>Date.parse(b.track.releaseDate!)-Date.parse(a.track.releaseDate!)).map(({video})=>video);
  return <div ref={root}>
   <div className="sticky top-0 z-10 px-4 md:px-10 pt-5 pb-4" style={{backgroundColor:hdr}}><div className="flex gap-2">{["All","Music"].map(x=><button key={x} onClick={()=>setTab(x)} className={`px-3 h-8 rounded-full text-sm ${tab===x?"bg-white text-black":"bg-white/10 hover:bg-white/20"}`}>{x}</button>)}<Link href="/friend-activity" className="px-3 h-8 rounded-full text-sm bg-white/10 hover:bg-white/20 inline-flex items-center">Friend Activity</Link><Link href="/podcasts" className="px-3 h-8 rounded-full text-sm bg-white/10 hover:bg-white/20 inline-flex items-center">Podcasts</Link></div></div>
-  <div className="px-4 md:px-10 pb-8"><HomeBanner/>
+  <div className="px-4 md:px-10 pb-8">{catalogStatus==="ready"&&!catalogSongs.length?
+   <section role="status" className="grid min-h-[60vh] place-content-center justify-items-center px-6 py-12 text-center">
+    <BrandLogo className="h-16 w-16 md:h-20 md:w-20"/>
+    <h1 className="mt-5 text-2xl font-bold">No songs available</h1>
+   </section>
+   :<><HomeBanner/>
    {catalogStatus==="error"&&<div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-400/20 bg-red-400/10 p-4 text-sm"><p className="text-red-200">The music catalog could not be loaded. {catalogError}</p><button type="button" onClick={retryCatalog} className="font-bold underline underline-offset-4">Retry</button></div>}
    <Scooobi100Shelf/>
    {catalogStatus==="ready"&&popularAlbums.length>0&&<Shelf kicker="Albums listeners are streaming" title="Popular Albums" href="/albums">{popularAlbums.map(album=><Card key={album.id} item={albItem(album)}/>)}</Shelf>}
    {catalogStatus==="ready"&&newestAlbums.length>0&&<Shelf kicker="Full-length releases and EPs from Scooobi artists" title="New Albums & EPs" href="/albums">{newestAlbums.map(album=><Card key={album.id} item={albItem(album)}/>)}</Shelf>}
    {stations.length>0&&<Shelf kicker="Non-stop music from Scooobi artists." title="Recommended Stations" href="/radio">{stations.map(s=><RadioStationCard key={s.id} station={s}/>)}</Shelf>}
-   {tracks.some(t=>t.id.startsWith("b_")&&t.mediaType!=="video")&&<Shelf kicker="Fresh music from Scooobi artists" title="New releases" href="/singles">{tracks.filter(t=>t.id.startsWith("b_")&&t.mediaType!=="video").map(t=><Card key={t.id} item={trkItem(t)}/>)}</Shelf>}
+   {catalogSongs.length>0&&<Shelf kicker="Fresh music from Scooobi artists" title="New releases" href="/singles">{catalogSongs.map(t=><Card key={t.id} item={trkItem(t)}/>)}</Shelf>}
    <FavoriteArtistsShelf/>
    <PopularArtistsShelf/>
    <PublicPlaylistsShelf/>
@@ -90,4 +97,4 @@ export default function Home(){
    <TopMixesShelf/>
    {videoAccess&&catalogVideos.length>0&&<Shelf title="Sound in Motion" href="/video">{catalogVideos.slice(0,3).map(v=><VideoCard key={`sound-${v.id}`} v={v} carousel/>)}</Shelf>}
    {videoAccess&&trendingVideos.length>1&&<Shelf kicker="Popular with listeners" title="Trending visuals" href="/video">{trendingVideos.slice(0,8).map(({video,track})=><VideoCard key={`trending-${video.id}`} v={video} carousel listeners={track.listeners??0} scooobiTag/>)}</Shelf>}
-   {videoAccess&&newestVideos.length>1&&<Shelf kicker="Fresh visuals from the catalog" title="New visual drops" href="/video">{newestVideos.slice(0,8).map(v=><VideoCard key={`new-${v.id}`} v={v} carousel/>)}</Shelf>}</div></div>}
+   {videoAccess&&newestVideos.length>1&&<Shelf kicker="Fresh visuals from the catalog" title="New visual drops" href="/video">{newestVideos.slice(0,8).map(v=><VideoCard key={`new-${v.id}`} v={v} carousel/>)}</Shelf>}</>}</div></div>}
