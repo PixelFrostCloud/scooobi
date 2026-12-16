@@ -64,9 +64,17 @@ async function csrfToken() {
     throw new ApiError("Can't connect to Scooobi. Check your internet connection and try again.", 0);
   }
   if (!response.ok) throw new ApiError("Could not start a secure session with Scooobi.", response.status);
-  const token = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("csrftoken="));
-  if (!token) throw new ApiError("A secure session could not be started. Refresh the page and try again.", response.status);
-  return decodeURIComponent(token.slice("csrftoken=".length));
+  const payload: unknown = await response.json().catch(() => null);
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    !("csrf" in payload) ||
+    typeof payload.csrf !== "string" ||
+    !payload.csrf
+  ) {
+    throw new ApiError("A secure session could not be started. Refresh the page and try again.", response.status);
+  }
+  return payload.csrf;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

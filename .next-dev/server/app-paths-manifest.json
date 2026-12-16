@@ -1,9 +1,1 @@
-{
-  "/page": "app/page.js",
-  "/help/page": "app/help/page.js",
-  "/hub/recommendations/page": "app/hub/recommendations/page.js",
-  "/studio/page": "app/studio/page.js",
-  "/studio/content/page": "app/studio/content/page.js",
-  "/studio/podcasts/page": "app/studio/podcasts/page.js",
-  "/studio/join/page": "app/studio/join/page.js"
-}
+{}
