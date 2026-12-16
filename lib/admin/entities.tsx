@@ -14,21 +14,24 @@ import { deleteAdminManagedRecord, saveAdminManagedRecord, setAdminCreatorStatus
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const A=()=>useAdmin.getState();
 const col=(key:string,label:string,sort:(r:any)=>string|number,render?:(r:any)=>React.ReactNode,align?:"right"):Col<any>=>({key,label,sort,render,align});
-const chip=(v:string)=><Status v={v}/>;const dt=(t:number)=>t?new Date(t).toLocaleDateString("en-GB"):"Ã¢â‚¬â€";const yn=(b:boolean)=>b?"Yes":"No";
+const chip=(v:string)=><Status v={v}/>;const dt=(t:number)=>t?new Date(t).toLocaleDateString("en-GB"):"—";const yn=(b:boolean)=>b?"Yes":"No";
 const sel=(key:string,label:string,options:string[],get:(r:any)=>string)=>({key,label,options,get});
 const mini=(title:string,heads:string[],rows:React.ReactNode[][],empty="Nothing to show.")=><div className={card+" p-5 mb-5"}><h2 className="font-bold mb-3">{title}</h2>{rows.length===0?<p className="text-sm text-muted">{empty}</p>:<div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-xs text-muted"><tr className="text-left">{heads.map(h=><th key={h} className="py-2 pr-3">{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i} className="border-t border-white/5">{r.map((c,j)=><td key={j} className="py-2 pr-3">{c}</td>)}</tr>)}</tbody></table></div>}</div>;
 // ---------- Users ----------
 const useUsers=()=>useAdmin(s=>s.users);
 const setUser=async(row:any,status:string)=>{await setAdminUserActive(Number(row.id),status==="active");await refreshAdminCatalog()};
 const users:Entity={slug:"users",label:"User",plural:"Users",kind:"user",desc:"Listener accounts, subscriptions and activity.",useRows:useUsers,id:r=>r.id,title:r=>r.name,subtitle:r=>r.email,status:r=>r.status,
- cols:[col("name","User",r=>r.name,r=><span className="flex items-center gap-3"><span className="w-8 h-8 rounded-full bg-[#5b4b8a] grid place-items-center text-xs font-bold">{r.name[0]}</span><span><span className="block">{r.name}</span><span className="block text-xs text-muted font-normal">{r.email}</span></span></span>),col("status","Status",r=>r.status,r=>chip(r.status)),col("country","Country",r=>r.country),col("role","Role",r=>r.role),col("streams","Streams",r=>r.streams,r=>nf(r.streams),"right"),col("last","Last active",r=>r.lastActive,r=>r.lastActive?ago(r.lastActive):"Ã¢â‚¬â€"),col("joined","Joined",r=>r.joined,r=>dt(r.joined))],
+ cols:[col("name","User",r=>r.name,r=><span className="flex items-center gap-3"><span className="w-8 h-8 rounded-full bg-[#5b4b8a] grid place-items-center text-xs font-bold">{r.name[0]}</span><span><span className="block">{r.name}</span><span className="block text-xs text-muted font-normal">{r.email}</span></span></span>),col("status","Status",r=>r.status,r=>chip(r.status)),col("country","Country",r=>r.country),col("role","Role",r=>r.role),col("streams","Streams",r=>r.streams,r=>nf(r.streams),"right"),col("last","Last active",r=>r.lastActive,r=>r.lastActive?ago(r.lastActive):"—"),col("joined","Joined",r=>r.joined,r=>dt(r.joined))],
  filters:[sel("status","Status",["active","suspended"],r=>r.status),sel("role","Role",["listener","artist"],r=>r.role)],
  search:r=>r.name+r.email+r.id,fields:[{key:"name",label:"Name",type:"text",readonly:true},{key:"email",label:"Email",type:"text",readonly:true},{key:"country",label:"Country",type:"text",readonly:true},{key:"role",label:"Account type",type:"text",readonly:true}],
  editPerm:"users.write",values:r=>({name:r.name,email:r.email,country:r.country,role:r.role}),save:()=>{},readonlyReason:()=>"Account profile fields are read-only here.",
  actions:r=>[{label:"Disable",perm:"users.write",reason:true,danger:true,hide:r=>r.status!=="active",run:r=>setUser(r,"suspended")},{label:"Enable",perm:"users.write",hide:r=>r.status==="active",run:r=>setUser(r,"active")}],
  stats:r=>[["Streams",nf(r.streams)],["Country",r.country],["Account type",r.role],["Joined",dt(r.joined)]],
  kpis:rows=>[["Total users",nf(rows.length)],["Disabled",nf(rows.filter(r=>r.status!=="active").length)],["Creators",nf(rows.filter(r=>r.role==="artist").length)]]};
-// ---------- Artists ----------
+
+
+
+ // ---------- Artists ----------
 const useArtists=()=>useAdmin(s=>s.artists);
 const setArtist=async(r:any,status:"active"|"suspended")=>{await setAdminCreatorStatus(Number(r.id),status);useAdmin.getState().patch("artists",r.id,{status});await refreshAdminCatalog()};
 function ArtistSections({row}:{row:any}){const songs=useAdmin(s=>s.songs);
@@ -43,8 +46,8 @@ function ArtistSections({row}:{row:any}){const songs=useAdmin(s=>s.songs);
   ["Phone",row.labelPhone||"Not provided"],["Website",row.labelWebsite||"Not provided"],["Status",row.labelActive?"Active":"Inactive"],
   ["Logo",row.labelLogoId?<img src={getMediaUrl(row.labelLogoId)} alt="" className="h-12 w-12 rounded object-contain"/>:"No logo"],
  ])}{mini("Identity verification",["Status","Submitted"],[[row.identityStatus,row.identitySubmittedAt?dt(Date.parse(row.identitySubmittedAt)):"Not submitted"]])}</>}
-const artists:Entity={slug:"artists",label:"Artist",plural:"Artists",kind:"artist",desc:"Creator accounts and published catalog on Scooobi.",useRows:useArtists,id:r=>r.id,title:r=>r.name,subtitle:r=>`${r.genre} Ã¢â‚¬Â¢ ${r.country}`,status:r=>r.status,
- cols:[col("name","Artist",r=>r.name,r=><span className="flex items-center gap-2">{r.name}{r.verified&&<span title="Verified" className="w-4 h-4 rounded-full bg-accent text-black text-[10px] grid place-items-center">Ã¢Å“â€œ</span>}</span>),col("status","Status",r=>r.status,r=>chip(r.status)),col("genre","Genre",r=>r.genre),col("songs","Songs",r=>r.songs,r=>nf(r.songs),"right"),col("streams","Streams",r=>r.streams,r=>nf(r.streams),"right"),col("followers","Followers",r=>r.followers,r=>nf(r.followers),"right"),col("fee","Fee paid",r=>yn(r.feePaid),r=>chip(r.feePaid?"paid":"pending")),col("joined","Joined",r=>r.joined,r=>dt(r.joined))],
+const artists:Entity={slug:"artists",label:"Artist",plural:"Artists",kind:"artist",desc:"Creator accounts and published catalog on Scooobi.",useRows:useArtists,id:r=>r.id,title:r=>r.name,subtitle:r=>`${r.genre} • ${r.country}`,status:r=>r.status,
+ cols:[col("name","Artist",r=>r.name,r=><span className="flex items-center gap-2">{r.name}{r.verified&&<span title="Verified" className="w-4 h-4 rounded-full bg-accent text-black text-[10px] grid place-items-center">✓</span>}</span>),col("status","Status",r=>r.status,r=>chip(r.status)),col("genre","Genre",r=>r.genre),col("songs","Songs",r=>r.songs,r=>nf(r.songs),"right"),col("streams","Streams",r=>r.streams,r=>nf(r.streams),"right"),col("followers","Followers",r=>r.followers,r=>nf(r.followers),"right"),col("fee","Fee paid",r=>yn(r.feePaid),r=>chip(r.feePaid?"paid":"pending")),col("joined","Joined",r=>r.joined,r=>dt(r.joined))],
  filters:[sel("status","Status",["pending","active","suspended"],r=>r.status),sel("verified","Identity verified",["Yes","No"],r=>yn(r.verified))],search:r=>r.name+r.email+r.id,
  fields:[
   {key:"name",label:"Artist name",type:"text",required:true},{key:"email",label:"Account email",type:"text",readonly:true},{key:"country",label:"Country",type:"text",required:true},
@@ -66,11 +69,14 @@ const artists:Entity={slug:"artists",label:"Artist",plural:"Artists",kind:"artis
  bulk:[{label:"Approve applications",perm:"artists.write",hide:rows=>!rows.some(r=>r.status==="pending"),run:async rows=>{for(const r of rows)if(r.status==="pending")await setArtist(r,"active")}}],
  stats:r=>[["Songs",nf(r.songs)],["Streams",nf(r.streams)],["Followers",nf(r.followers)],["Fee",r.feePaid?"Paid":"Unpaid"],["Joined",dt(r.joined)]],Sections:ArtistSections,
  kpis:rows=>[["Artists",nf(rows.length)],["Pending applications",nf(rows.filter(r=>r.status==="pending").length)],["Identity verified",nf(rows.filter(r=>r.verified).length)],["Suspended",nf(rows.filter(r=>r.status==="suspended").length)]]};
-// ---------- Songs ----------
+
+
+
+ // ---------- Songs ----------
 const useSongs=()=>useAdmin(s=>s.songs);
 const songSet=async(id:string,decision:"takedown"|"restore",note="")=>{await setAdminSongStatus(id,decision,note);await refreshAdminCatalog()};
 function SongSections({row}:{row:any}){return <>{mini("Artist",["Name",""],[[row.artist,<Link key="a" className="underline" href={`/hub/artists/${row.artistId}`}>Open artist</Link>]])}</>}
-const songs:Entity={slug:"songs",label:"Song",plural:"Songs",kind:"song",desc:"Catalog and content review, takedowns and featuring.",useRows:useSongs,id:r=>r.id,title:r=>r.title,subtitle:r=>`${r.artist} Ã¢â‚¬Â¢ ${r.genre}`,status:r=>r.status,
+const songs:Entity={slug:"songs",label:"Song",plural:"Songs",kind:"song",desc:"Catalog and content review, takedowns and featuring.",useRows:useSongs,id:r=>r.id,title:r=>r.title,subtitle:r=>`${r.artist} • ${r.genre}`,status:r=>r.status,
  cols:[col("title","Song",r=>r.title,r=><span><span className="block">{r.title}</span><span className="block text-xs text-muted font-normal">{r.artist}</span></span>),col("status","Status",r=>r.status,r=>chip(r.status)),col("genre","Genre",r=>r.genre),col("streams","Streams",r=>r.streams,r=>nf(r.streams),"right"),col("likes","Likes",r=>r.likes,r=>nf(r.likes),"right"),col("explicit","Explicit",r=>yn(r.explicit)),col("media","Media",r=>(r.hasVideo?1:0)+(r.hasLyrics?1:0),r=>`${r.hasVideo?"Video ":""}${r.hasLyrics?"Lyrics":""}`||"Audio"),col("submitted","Submitted",r=>r.submitted,r=>dt(r.submitted))],
  filters:[sel("status","Status",["live","pending","rejected","takedown","draft"],r=>r.status),sel("genre","Genre",[...MUSIC_GENRES,"Other"],r=>r.genre),sel("explicit","Explicit",["Yes","No"],r=>yn(r.explicit))],search:r=>r.title+r.artist+r.id,
  fields:[{key:"title",label:"Title",type:"text",readonly:true},{key:"album",label:"Album",type:"text",readonly:true},{key:"genre",label:"Genre",type:"text",readonly:true},{key:"explicit",label:"Explicit",type:"switch",readonly:true},{key:"reviewNote",label:"Review note",type:"textarea",readonly:true}],
@@ -83,7 +89,9 @@ const songs:Entity={slug:"songs",label:"Song",plural:"Songs",kind:"song",desc:"C
  ],
  stats:r=>[["Streams",nf(r.streams)],["Likes",nf(r.likes)],["Duration",`${Math.floor(r.duration/60)}:${String(r.duration%60).padStart(2,"0")}`],["Submitted",dt(r.submitted)]],Sections:SongSections,
  kpis:rows=>[["Songs",nf(rows.length)],["Live",nf(rows.filter(r=>r.status==="live").length)],["Pending review",nf(rows.filter(r=>r.status==="pending").length)],["Taken down",nf(rows.filter(r=>r.status==="takedown").length)]]};
-// ---------- generic store-backed helpers ----------
+
+
+ // ---------- generic store-backed helpers ----------
 const rowsOf=(k:any)=>()=>useAdmin(s=>(s as any)[k] as any[]);
 const RECORD_CATEGORY = {
  reports:"reports",
@@ -120,7 +128,10 @@ const videos:Entity={slug:"videos",label:"Video",plural:"Videos",kind:"video",de
  fields:[],editPerm:"content.write",values:()=>({}),save:()=>{},readonlyReason:()=>"Video media is managed with its linked song release.",
  actions:r=>[{label:"Take down linked release",perm:"content.write",reason:true,danger:true,hide:r=>r.status!=="live",run:(r,x)=>songSet(r.id,"takedown",x)},{label:"Restore linked release",perm:"content.write",hide:r=>r.status!=="takedown",run:r=>songSet(r.id,"restore")}],
  stats:r=>[["Video plays",nf(r.views)],["Synced",yn(r.synced)],["Length",`${r.duration}s`],["Submitted",dt(r.submitted)]]};
-// ---------- Lyrics ----------
+
+
+
+ // ---------- Lyrics ----------
 const lyrics:Entity={slug:"lyrics",label:"Lyrics",plural:"Lyrics",kind:"song",desc:"Actual creator-submitted lyrics. Review actions apply to the linked release.",...simple("lyrics",[]),title:r=>r.songTitle,subtitle:r=>r.artist,status:r=>r.status,
  cols:[col("song","Song",r=>r.songTitle,r=><span><span className="block">{r.songTitle}</span><span className="block text-xs text-muted font-normal">{r.artist}</span></span>),col("status","Release status",r=>r.status,r=>chip(r.status)),col("lines","Lines",r=>r.lines,r=>nf(r.lines),"right"),col("synced","Timed lines",r=>yn(r.synced)),col("language","Language",r=>r.language),col("submitted","Submitted",r=>r.submitted,r=>dt(r.submitted))],
  filters:[sel("status","Release status",["live","pending","draft","rejected","takedown"],r=>r.status),sel("synced","Timed lines",["Yes","No"],r=>yn(r.synced))],search:r=>r.songTitle+r.artist,
@@ -151,8 +162,8 @@ const packages:Entity={slug:"packages",label:"Package",plural:"Packages",kind:"g
  stats:r=>[["Price",money(r.price)],["Subscribers",nf(r.subscribers)],["Monthly revenue",money(r.price*r.subscribers)],["Trial",r.trialDays?`${r.trialDays} days`:"None"],["Features",String(r.features.length)]],
  kpis:rows=>[["Packages",String(rows.length)],["Active",String(rows.filter(r=>r.active).length)],["Subscribers",nf(rows.reduce((a,r)=>a+r.subscribers,0))],["Monthly revenue",money(rows.reduce((a,r)=>a+r.price*r.subscribers,0))]]};
 // ---------- Banners ----------
-const banners:Entity={slug:"banners",label:"Banner",plural:"Banners",kind:"generic",desc:"Promotional banners shown in the listener app.",...simple("banners",["title","subtitle","cta","href","color","placement","start","end"]),title:r=>r.title,subtitle:r=>`${r.placement} Ã¢â‚¬Â¢ ${r.start} to ${r.end}`,status:r=>r.status,
- cols:[col("title","Banner",r=>r.title),col("placement","Placement",r=>r.placement),col("status","Status",r=>r.status,r=>chip(r.status)),col("start","Schedule",r=>r.start,r=>`${r.start} Ã¢â€ â€™ ${r.end}`),col("imp","Impressions",r=>r.impressions,r=>nf(r.impressions),"right"),col("clicks","Clicks",r=>r.clicks,r=>nf(r.clicks),"right"),col("ctr","CTR",r=>r.impressions?r.clicks/r.impressions:0,r=>r.impressions?`${(r.clicks/r.impressions*100).toFixed(1)}%`:"-","right")],
+const banners:Entity={slug:"banners",label:"Banner",plural:"Banners",kind:"generic",desc:"Promotional banners shown in the listener app.",...simple("banners",["title","subtitle","cta","href","color","placement","start","end"]),title:r=>r.title,subtitle:r=>`${r.placement} • ${r.start} to ${r.end}`,status:r=>r.status,
+ cols:[col("title","Banner",r=>r.title),col("placement","Placement",r=>r.placement),col("status","Status",r=>r.status,r=>chip(r.status)),col("start","Schedule",r=>r.start,r=>`${r.start} → ${r.end}`),col("imp","Impressions",r=>r.impressions,r=>nf(r.impressions),"right"),col("clicks","Clicks",r=>r.clicks,r=>nf(r.clicks),"right"),col("ctr","CTR",r=>r.impressions?r.clicks/r.impressions:0,r=>r.impressions?`${(r.clicks/r.impressions*100).toFixed(1)}%`:"-","right")],
  filters:[sel("status","Status",["active","paused","draft","ended"],r=>r.status),sel("placement","Placement",["home","search","premium"],r=>r.placement)],search:r=>r.title+r.subtitle,
  fields:[{key:"title",label:"Title",type:"text",required:true},{key:"subtitle",label:"Subtitle",type:"text"},{key:"cta",label:"Button text",type:"text"},{key:"href",label:"Link (path)",type:"text"},{key:"color",label:"Color",type:"color"},{key:"placement",label:"Placement",type:"select",options:["home","search","premium"]},{key:"start",label:"Start date",type:"date"},{key:"end",label:"End date",type:"date"}],editPerm:"comms.write",
  create:{label:"New banner",perm:"comms.write",defaults:{title:"",subtitle:"",cta:"Learn more",href:"/",color:"#5b4b8a",placement:"home",start:new Date().toISOString().slice(0,10),end:new Date(Date.now()+14*86400000).toISOString().slice(0,10)},make:v=>createManaged("banners",{...v,status:"draft",impressions:0,clicks:0})},
@@ -160,22 +171,22 @@ const banners:Entity={slug:"banners",label:"Banner",plural:"Banners",kind:"gener
  stats:r=>[["Impressions",nf(r.impressions)],["Clicks",nf(r.clicks)],["CTR",r.impressions?`${(r.clicks/r.impressions*100).toFixed(1)}%`:"-"],["Starts",r.start],["Ends",r.end]],
  Sections:({row}:{row:any})=><div className={card+" p-5"}><h2 className="font-bold mb-3">Preview</h2><div className="rounded-lg p-5 flex items-center gap-4" style={{background:row.color}}><div className="flex-1 min-w-0"><p className="text-xl font-extrabold">{row.title}</p><p className="text-sm opacity-90">{row.subtitle}</p></div><span className="bg-white text-black font-bold rounded-full px-4 py-2 text-sm">{row.cta}</span></div></div>};
 // ---------- Announcements ----------
-const announcements:Entity={slug:"announcements",label:"Announcement",plural:"Announcements",kind:"generic",desc:"Site-wide notices shown at the top of the listener app.",...simple("announcements",["title","body","level","audience","start","end"]),title:r=>r.title,subtitle:r=>`${r.audience} Ã¢â‚¬Â¢ ${r.level}`,status:r=>r.status,
- cols:[col("title","Announcement",r=>r.title),col("audience","Audience",r=>r.audience),col("level","Level",r=>r.level,r=>chip(r.level==="warning"?"warning":r.level==="success"?"active":"info")),col("status","Status",r=>r.status,r=>chip(r.status)),col("start","Schedule",r=>r.start,r=>`${r.start} Ã¢â€ â€™ ${r.end}`)],
+const announcements:Entity={slug:"announcements",label:"Announcement",plural:"Announcements",kind:"generic",desc:"Site-wide notices shown at the top of the listener app.",...simple("announcements",["title","body","level","audience","start","end"]),title:r=>r.title,subtitle:r=>`${r.audience} • ${r.level}`,status:r=>r.status,
+ cols:[col("title","Announcement",r=>r.title),col("audience","Audience",r=>r.audience),col("level","Level",r=>r.level,r=>chip(r.level==="warning"?"warning":r.level==="success"?"active":"info")),col("status","Status",r=>r.status,r=>chip(r.status)),col("start","Schedule",r=>r.start,r=>`${r.start} → ${r.end}`)],
  filters:[sel("status","Status",["active","draft","ended"],r=>r.status),sel("audience","Audience",["all","premium","artists"],r=>r.audience)],search:r=>r.title+r.body,
  fields:[{key:"title",label:"Title",type:"text",required:true},{key:"body",label:"Message",type:"textarea",required:true},{key:"level",label:"Level",type:"select",options:["info","warning","success"]},{key:"audience",label:"Audience",type:"select",options:["all","premium","artists"]},{key:"start",label:"Start date",type:"date"},{key:"end",label:"End date",type:"date"}],editPerm:"comms.write",
  create:{label:"New announcement",perm:"comms.write",defaults:{title:"",body:"",level:"info",audience:"all",start:new Date().toISOString().slice(0,10),end:new Date(Date.now()+7*86400000).toISOString().slice(0,10)},make:v=>createManaged("announcements",{...v,status:"draft"})},
  actions:r=>[{label:"Publish",perm:"comms.write",hide:r=>r.status==="active",run:setS("announcements","active")},{label:"End",perm:"comms.write",hide:r=>r.status!=="active",run:setS("announcements","ended")},{label:"Delete",perm:"comms.write",danger:true,confirm:"Deletes this announcement.",run:r=>deleteManaged("announcements",r.id)}],stats:r=>[["Audience",r.audience],["Level",r.level],["Starts",r.start],["Ends",r.end],["Status",r.status]]};
 // ---------- Ads ----------
-const ads:Entity={slug:"ads",label:"Ad campaign",plural:"Ads",kind:"generic",desc:"Audio ads inserted for listeners without an ad-free package.",...simple("ads",["title","advertiser","body","audioUrl","imageUrl","destinationUrl","intervalTracks","start","end"]),title:r=>r.title,subtitle:r=>`${r.advertiser} Ã¢â‚¬Â¢ every ${r.intervalTracks} tracks`,status:r=>r.status,
- cols:[col("title","Campaign",r=>r.title),col("advertiser","Advertiser",r=>r.advertiser),col("interval","Frequency",r=>r.intervalTracks,r=>`Every ${r.intervalTracks} tracks`),col("status","Status",r=>r.status,r=>chip(r.status)),col("start","Schedule",r=>r.start,r=>`${r.start} Ã¢â€ â€™ ${r.end}`)],
+const ads:Entity={slug:"ads",label:"Ad campaign",plural:"Ads",kind:"generic",desc:"Audio ads inserted for listeners without an ad-free package.",...simple("ads",["title","advertiser","body","audioUrl","imageUrl","destinationUrl","intervalTracks","start","end"]),title:r=>r.title,subtitle:r=>`${r.advertiser} • every ${r.intervalTracks} tracks`,status:r=>r.status,
+ cols:[col("title","Campaign",r=>r.title),col("advertiser","Advertiser",r=>r.advertiser),col("interval","Frequency",r=>r.intervalTracks,r=>`Every ${r.intervalTracks} tracks`),col("status","Status",r=>r.status,r=>chip(r.status)),col("start","Schedule",r=>r.start,r=>`${r.start} → ${r.end}`)],
  filters:[sel("status","Status",["active","paused","draft","ended"],r=>r.status)],search:r=>r.title+r.advertiser+r.body,
  fields:[{key:"title",label:"Ad title",type:"text",required:true},{key:"advertiser",label:"Advertiser",type:"text",required:true},{key:"body",label:"Ad message",type:"textarea"},{key:"audioUrl",label:"Audio URL",type:"text",required:true},{key:"imageUrl",label:"Image URL",type:"text"},{key:"destinationUrl",label:"Destination URL",type:"text"},{key:"intervalTracks",label:"Tracks between ads",type:"number"},{key:"start",label:"Start date",type:"date"},{key:"end",label:"End date",type:"date"}],editPerm:"comms.write",
  create:{label:"New ad campaign",perm:"comms.write",defaults:{title:"",advertiser:"",body:"",audioUrl:"",imageUrl:"",destinationUrl:"/",intervalTracks:3,start:new Date().toISOString().slice(0,10),end:new Date(Date.now()+14*86400000).toISOString().slice(0,10)},make:v=>createManaged("ads",{...v,status:"draft"})},
  actions:r=>[{label:"Activate",perm:"comms.write",hide:r=>r.status==="active",run:setS("ads","active")},{label:"Pause",perm:"comms.write",hide:r=>r.status!=="active",run:setS("ads","paused")},{label:"End",perm:"comms.write",hide:r=>r.status==="ended",run:setS("ads","ended")},{label:"Delete",perm:"comms.write",danger:true,confirm:"Deletes this ad campaign.",run:r=>deleteManaged("ads",r.id)}],
  stats:r=>[["Advertiser",r.advertiser],["Frequency",`Every ${r.intervalTracks} tracks`],["Starts",r.start],["Ends",r.end],["Status",r.status]]};
 // ---------- Notifications ----------
-const notifications:Entity={slug:"notifications",label:"Notification",plural:"Notifications",kind:"generic",desc:"Broadcast in-app messages to listeners and artists.",...simple("notifications",["title","body","audience","channel"]),title:r=>r.title,subtitle:r=>`${r.audience} Ã¢â‚¬Â¢ ${r.channel}`,status:r=>r.status,
+const notifications:Entity={slug:"notifications",label:"Notification",plural:"Notifications",kind:"generic",desc:"Broadcast in-app messages to listeners and artists.",...simple("notifications",["title","body","audience","channel"]),title:r=>r.title,subtitle:r=>`${r.audience} • ${r.channel}`,status:r=>r.status,
  cols:[col("title","Notification",r=>r.title),col("audience","Audience",r=>r.audience),col("channel","Channel",r=>r.channel),col("status","Status",r=>r.status,r=>chip(r.status)),col("sent","Delivered",r=>r.sent??0,r=>r.sent==null?"-":nf(r.sent),"right"),col("open","Open rate",r=>r.sent?r.opened/r.sent:0,r=>r.sent?`${Math.round(r.opened/r.sent*100)}%`:"-","right"),col("t","Created",r=>r.t,r=>dt(r.t))],
  filters:[sel("status","Status",["draft","scheduled","sent"],r=>r.status),sel("channel","Channel",["in-app","email","push"],r=>r.channel)],search:r=>r.title+r.body,
  fields:[{key:"title",label:"Title",type:"text",required:true},{key:"body",label:"Message",type:"textarea",required:true},{key:"audience",label:"Audience",type:"select",options:["all","premium","artists"]},{key:"channel",label:"Channel",type:"select",options:["in-app"]}],editPerm:"comms.write",

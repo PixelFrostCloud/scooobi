@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Check, Disc3, ExternalLink, MoreHorizontal, Pause, Play, Shuffle } from "lucide-react";
-import { artists, Track } from "@/lib/data";
+import { ApiError, getListenerArtistProfile, getMediaUrl } from "@/lib/api";
+import { artists, type Artist, type ArtistInfo, type Track } from "@/lib/data";
 import { getArtistReleases, getArtistTracks } from "@/lib/artistDiscography";
 import { syncListenerCatalog } from "@/lib/catalog";
 import { useCatalog } from "@/store/catalog";
@@ -26,6 +27,7 @@ const formatCompactCount = (count: number) => new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 1,
 }).format(count);
 const safeExternalHref = (value: string) => /^https?:\/\//i.test(value) ? value : `https://${value}`;
+type VerifiedArtistRoute = { routeId: string; artist: Artist; profile: ArtistInfo };
 
 function PopularRow({ track, index }: { track: Track; index: number }) {
   const { current, playing, play, toggle } = usePlayer();
@@ -89,24 +91,67 @@ export default function ArtistPage() {
   const player = usePlayer();
   const mounted = useMounted();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [verifiedArtist, setVerifiedArtist] = useState<VerifiedArtistRoute | null>(null);
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
     setError("");
+    setVerifiedArtist(null);
     void syncListenerCatalog()
+      .then(async () => {
+        if (!active) return;
+        const catalogArtist = artists.find(item => item.id === id);
+        if (catalogArtist && getArtistTracks(catalogArtist).length > 0) return;
+        try {
+          const result = await getListenerArtistProfile(id);
+          if (!active) return;
+          const existingArtist = artists.find(item => item.creatorId === result.artist.id);
+          setVerifiedArtist({
+            routeId: id,
+            artist: {
+              id,
+              creatorId: result.artist.id,
+              name: result.artist.name,
+              color: existingArtist?.color ?? "#5b4b8a",
+              image: result.profile.avatarId ? getMediaUrl(result.profile.avatarId) : undefined,
+            },
+            profile: {
+              id: result.profile.id,
+              bio: result.profile.bio,
+              avatar: result.profile.avatarId ? getMediaUrl(result.profile.avatarId) : undefined,
+              banner: result.profile.bannerId ? getMediaUrl(result.profile.bannerId) : undefined,
+              verified: result.profile.verified,
+              monthlyListeners: result.profile.monthlyListeners,
+              followers: result.profile.followers,
+              isFollowing: result.profile.isFollowing,
+              links: result.profile.links,
+            },
+          });
+        } catch (cause) {
+          if (!(cause instanceof ApiError && cause.status === 404)) throw cause;
+        }
+      })
       .catch(cause => {
         if (active) setError(cause instanceof Error ? cause.message : "The artist catalog could not be loaded.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [retry]);
+  }, [id, retry]);
 
-  const artist = useMemo(() => artists.find(item => item.id === id), [id, catalogVersion]);
+  const fallbackArtist = verifiedArtist?.routeId === id ? verifiedArtist : null;
+  const artist = useMemo(
+    () => fallbackArtist?.artist ?? artists.find(item => item.id === id),
+    [id, catalogVersion, fallbackArtist],
+  );
   const artistTracks = useMemo(() => artist ? getArtistTracks(artist) : [], [artist, catalogVersion]);
   const releases = useMemo(() => artist ? getArtistReleases(artist, artistTracks) : [], [artist, artistTracks]);
-  const profile = artistTracks.find(track => track.artistInfo)?.artistInfo;
+  const profile = artistTracks.find(track => track.artistInfo)?.artistInfo ?? fallbackArtist?.profile;
   const popularTracks = useMemo(
     () => [...artistTracks].sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0)),
     [artistTracks],
@@ -141,7 +186,7 @@ export default function ArtistPage() {
       </div>
     );
   }
-  if (!artist || !artistTracks.length) {
+  if (!artist || (!artistTracks.length && !profile)) {
     return (
       <div className="mx-auto max-w-xl p-10 text-center">
         <h1 className="text-2xl font-bold">Artist not available</h1>
@@ -284,10 +329,16 @@ export default function ArtistPage() {
         </section>
       )}
 
-      {(profile?.bio || profileLinks.length > 0) && (
+      {(profile?.verified || profile?.bio || profileLinks.length > 0) && (
         <section className="px-6 pb-10 pt-8" aria-labelledby="artist-about-heading">
           <h2 id="artist-about-heading" className="mb-3 text-2xl font-bold">About</h2>
           <div className="max-w-3xl rounded-xl bg-card p-5 md:p-6">
+            {profile?.verified && (
+              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#9ee493]/15 px-3 py-1 text-xs font-bold text-[#9ee493]">
+                <Check size={14} strokeWidth={3} aria-hidden="true"/>
+                Verified artist
+              </span>
+            )}
             {profile?.bio && <p className="whitespace-pre-line text-sm leading-6 text-white/75">{profile.bio}</p>}
             {profileLinks.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">

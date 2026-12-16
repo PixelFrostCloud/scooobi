@@ -1527,6 +1527,9 @@ video {
 }.border-t-white {
   --tw-border-opacity: 1;
   border-top-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
+}.bg-\[\#087a45\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(8 122 69 / var(--tw-bg-opacity, 1));
 }.bg-\[\#0a0a0a\] {
   --tw-bg-opacity: 1;
   background-color: rgb(10 10 10 / var(--tw-bg-opacity, 1));
@@ -1673,9 +1676,6 @@ video {
 }.bg-card {
   --tw-bg-opacity: 1;
   background-color: rgb(24 24 24 / var(--tw-bg-opacity, 1));
-}.bg-orange-600 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(234 88 12 / var(--tw-bg-opacity, 1));
 }.bg-panel {
   --tw-bg-opacity: 1;
   background-color: rgb(18 18 18 / var(--tw-bg-opacity, 1));
@@ -1719,9 +1719,8 @@ video {
   background-color: rgb(255 255 255 / 0.04);
 }.bg-white\/\[0\.07\] {
   background-color: rgb(255 255 255 / 0.07);
-}.bg-\[\#087a45\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(8 122 69 / var(--tw-bg-opacity, 1));
+}.bg-\[\#9ee493\]\/15 {
+  background-color: rgb(158 228 147 / 0.15);
 }.bg-gradient-to-br {
   background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
 }.bg-gradient-to-t {
@@ -2096,6 +2095,9 @@ video {
   color: rgb(255 255 255 / 0.8);
 }.text-white\/90 {
   color: rgb(255 255 255 / 0.9);
+}.text-\[\#9ee493\] {
+  --tw-text-opacity: 1;
+  color: rgb(158 228 147 / var(--tw-text-opacity, 1));
 }.underline {
   text-decoration-line: underline;
 }.underline-offset-2 {

@@ -10,7 +10,7 @@ export default function Health(){
  const [apiStatus,setApiStatus]=useState("Checking");const [adminStatus,setAdminStatus]=useState("Checking");const [error,setError]=useState("");const [loading,setLoading]=useState(false);
  const check=useCallback(async()=>{setLoading(true);setError("");const results=await Promise.allSettled([getApiHealth(),getCurrentAdmin()]);
   const issues:string[]=[];
-  if(results[0].status==="fulfilled")setApiStatus(`${results[0].value.status} Ã‚Â· ${results[0].value.service}`);
+  if(results[0].status==="fulfilled")setApiStatus(`${results[0].value.status} · ${results[0].value.service}`);
   else{setApiStatus("Unavailable");issues.push(results[0].reason instanceof ApiError?results[0].reason.message:"Could not reach the API health endpoint.")}
   if(results[1].status==="fulfilled")setAdminStatus(results[1].value.authenticated?"Authenticated":"Not authenticated");
   else{setAdminStatus("Unavailable");issues.push(results[1].reason instanceof ApiError?results[1].reason.message:"Could not verify the admin session.")}
@@ -18,7 +18,7 @@ export default function Health(){
   setLoading(false);
  },[]);
  useEffect(()=>{void check()},[check]);
- return <div><PageTitle title="System health" sub="Live service and admin-session checks; unavailable metrics are not estimated." right={<button disabled={loading} onClick={()=>void check()} className={btnPrimary}>{loading?"CheckingÃ¢â‚¬Â¦":"Run checks"}</button>}/>
+ return <div><PageTitle title="System health" sub="Live service and admin-session checks; unavailable metrics are not estimated." right={<button disabled={loading} onClick={()=>void check()} className={btnPrimary}>{loading?"Checking…":"Run checks"}</button>}/>
   {error&&<p role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{error}</p>}
   {maintenance&&<p className="mb-4 rounded-lg bg-amber-400/15 px-4 py-3 text-sm text-amber-300">Maintenance mode is ON. Listeners see a maintenance banner.</p>}
   <div className={card+" grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-white/10 mb-5"}>

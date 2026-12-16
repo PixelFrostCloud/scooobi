@@ -1,7 +1,9 @@
 {
   "/page": "app/page.js",
-  "/charts/scooobi-100/page": "app/charts/scooobi-100/page.js",
-  "/notifications/page": "app/notifications/page.js",
-  "/podcasts/page": "app/podcasts/page.js",
-  "/hub/songs/page": "app/hub/songs/page.js"
+  "/help/page": "app/help/page.js",
+  "/hub/recommendations/page": "app/hub/recommendations/page.js",
+  "/studio/page": "app/studio/page.js",
+  "/studio/content/page": "app/studio/content/page.js",
+  "/studio/podcasts/page": "app/studio/podcasts/page.js",
+  "/studio/join/page": "app/studio/join/page.js"
 }

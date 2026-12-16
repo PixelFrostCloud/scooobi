@@ -301,7 +301,14 @@ export type ListenerCatalogSong={
   artistInfo:{id:number;bio:string;avatarId:string|null;bannerId:string|null;verified:boolean;monthlyListeners:number;followers:number;isFollowing:boolean;
     links:{instagram:string;x:string;youtube:string;website:string}};
 };
+export type ListenerArtistProfile={
+  artist:{id:number;name:string};
+  profile:ListenerCatalogSong["artistInfo"];
+};
 export async function getListenerCatalog(){return request<{songs:ListenerCatalogSong[]}>("/listener/catalog/")}
+export async function getListenerArtistProfile(routeId:string){
+  return request<ListenerArtistProfile>(`/listener/artists/${encodeURIComponent(routeId)}/`);
+}
 export type ListenerTop100Song={id:string;title:string;artist:string;genre:string;country:string;album:string;duration:number;coverId:string|null;streams:number;listeners:number;rank:number};
 export async function getListenerTop100(input:{period:"week"|"month";country?:string;genre?:string}) {
   const params=new URLSearchParams({period:input.period});
