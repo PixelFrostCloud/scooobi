@@ -7,8 +7,8 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-ARG NEXT_PUBLIC_API_URL=https://srv2285237.hstgr.cloud/api
-ARG NEXT_PUBLIC_DJANGO_ADMIN_URL=https://srv2285237.hstgr.cloud/admin
+ARG NEXT_PUBLIC_API_URL=https://api.scooobi.com/api
+ARG NEXT_PUBLIC_DJANGO_ADMIN_URL=https://api.scooobi.com/admin
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_DJANGO_ADMIN_URL=$NEXT_PUBLIC_DJANGO_ADMIN_URL
 RUN npm run build
