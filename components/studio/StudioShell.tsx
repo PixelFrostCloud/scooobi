@@ -23,7 +23,7 @@ export default function StudioShell({children}:{children:React.ReactNode}){
  if(!m) return <div className="min-h-screen bg-black"/>;
  if(path==="/studio/join") return <div className="min-h-screen bg-black overflow-y-auto h-screen scroll">{children}</div>;
  if(!user) return <div className="min-h-screen bg-black grid place-items-center p-6 text-center"><div><BrandLogo className="w-10 h-10 mx-auto mb-4"/><h1 className="text-3xl font-extrabold mb-2">Scooobi Studio</h1><p className="text-muted mb-6">Log in to manage your music.</p><Link href="/login" className="bg-accent text-black font-bold rounded-full px-8 py-3">Log in</Link></div></div>;
- if(!studioLoaded) return <div className="min-h-screen bg-black grid place-items-center text-sm text-muted">{studioError||"Loading your creator workspaceÃ¢â‚¬Â¦"}</div>;
+ if(!studioLoaded) return <div className="min-h-screen bg-black grid place-items-center text-sm text-muted">{studioError||"Loading your creator workspace..."}</div>;
  if(studioError) return <div className="min-h-screen bg-black grid place-items-center p-6 text-center"><div><BrandLogo className="w-10 h-10 mx-auto mb-4"/><p className="mb-4">{studioError}</p><button onClick={()=>location.reload()} className="bg-white text-black font-bold rounded-full px-6 py-2">Try again</button></div></div>;
  if(!p.active) return <div className="min-h-screen bg-black"/>;
  const ql=q.trim().toLowerCase();const hits=ql?[...songs.filter(s=>s.title.toLowerCase().includes(ql)).slice(0,5).map(s=>({k:s.id,t:s.title,s:"Song",h:"/studio/song/"+s.id})),...albums.filter(a=>a.title.toLowerCase().includes(ql)).slice(0,3).map(a=>({k:a.id,t:a.title,s:a.kind,h:"/studio/album/"+a.id}))]:[];
